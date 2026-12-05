@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cyber Samurai HQ</title>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand"><span class="kanji">侍</span> Cyber Samurai HQ</span>
+    <span class="hint">WASD / arrows move · Shift run · click to walk · T think · C power up · G debug</span>
+  </header>
+  <main class="layout">
+    <section id="game" aria-label="Office map. Click the floor to walk there."></section>
+    <aside class="sidebar">
+      <section id="agent-panel" class="card" aria-live="polite"></section>
+      <section class="card log-card">
+        <h2>Activity</h2>
+        <ol id="activity-log"></ol>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

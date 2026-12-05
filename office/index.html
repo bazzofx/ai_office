@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Samurai HQ</title>
+<style>
+  body { margin: 0; background: #0d0f17; color: #dde3f0; font: 14px system-ui, sans-serif; }
+  main { max-width: 1672px; margin: auto; padding: 8px; }
+  canvas { display: block; width: 100%; height: auto; cursor: pointer; border-radius: 8px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
+  button { background: #1d2233; color: inherit; border: 1px solid #39415c; border-radius: 6px;
+           padding: 5px 10px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #5ee7ff; }
+  button[aria-pressed="true"] { background: #135a6b; border-color: #5ee7ff; }
+  #status { font-weight: 600; margin-right: auto; }
+  small { color: #8d96ad; }
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <span id="status">Loading…</span>
+    <button type="button" id="auto" aria-pressed="false">Auto roam</button>
+    <button type="button" id="think">Think (T)</button>
+    <button type="button" id="charge">Power up (C)</button>
+  </nav>
+  <canvas id="office" aria-label="Office map. Click the floor to walk there."></canvas>
+  <nav id="places"></nav>
+  <small>Click the floor or a room to walk there · arrows / WASD to steer · G shows the walkable floor</small>
+</main>
+<script src="../sprites/goku/goku_atlas.js"></script>
+<script src="map.js"></script>
+<script src="office.js"></script>
+</body>
+</html>

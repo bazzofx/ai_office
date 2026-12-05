@@ -1,0 +1,1928 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "infinite": false,
+ "compressionlevel": -1,
+ "width": 105,
+ "height": 59,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "tilesets": [],
+ "properties": [
+  {
+   "name": "pixelWidth",
+   "type": "float",
+   "value": 1672
+  },
+  {
+   "name": "pixelHeight",
+   "type": "float",
+   "value": 941
+  },
+  {
+   "name": "collisionModel",
+   "type": "string",
+   "value": "feet point must be inside a Walkable shape and outside every Collision shape"
+  }
+ ],
+ "layers": [
+  {
+   "id": 1,
+   "name": "Background",
+   "type": "imagelayer",
+   "image": "../assets/backgrounds/office.png",
+   "imagewidth": 1672,
+   "imageheight": 941,
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "repeatx": false,
+   "repeaty": false
+  },
+  {
+   "id": 2,
+   "name": "Walkable",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "name": "floor-1",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 172,
+     "y": 296,
+     "width": 158,
+     "height": 44
+    },
+    {
+     "id": 2,
+     "name": "floor-2",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 352,
+     "y": 296,
+     "width": 142,
+     "height": 44
+    },
+    {
+     "id": 3,
+     "name": "floor-3",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 516,
+     "y": 296,
+     "width": 152,
+     "height": 44
+    },
+    {
+     "id": 4,
+     "name": "floor-4",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 690,
+     "y": 296,
+     "width": 162,
+     "height": 44
+    },
+    {
+     "id": 5,
+     "name": "floor-5",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 906,
+     "y": 296,
+     "width": 172,
+     "height": 44
+    },
+    {
+     "id": 6,
+     "name": "floor-6",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 150,
+     "y": 334,
+     "width": 950,
+     "height": 24
+    },
+    {
+     "id": 7,
+     "name": "floor-7",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 424,
+     "y": 340,
+     "width": 454,
+     "height": 328
+    },
+    {
+     "id": 8,
+     "name": "floor-8",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 870,
+     "y": 634,
+     "width": 370,
+     "height": 34
+    },
+    {
+     "id": 9,
+     "name": "floor-9",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 176,
+     "y": 400,
+     "width": 60,
+     "height": 92
+    },
+    {
+     "id": 10,
+     "name": "floor-10",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 360,
+     "y": 400,
+     "width": 44,
+     "height": 92
+    },
+    {
+     "id": 11,
+     "name": "floor-11",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 176,
+     "y": 478,
+     "width": 228,
+     "height": 16
+    },
+    {
+     "id": 12,
+     "name": "floor-12",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 396,
+     "y": 472,
+     "width": 44,
+     "height": 22
+    },
+    {
+     "id": 13,
+     "name": "floor-13",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 176,
+     "y": 520,
+     "width": 228,
+     "height": 138
+    },
+    {
+     "id": 14,
+     "name": "floor-14",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 396,
+     "y": 616,
+     "width": 44,
+     "height": 30
+    },
+    {
+     "id": 15,
+     "name": "floor-15",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 594,
+     "y": 660,
+     "width": 174,
+     "height": 268
+    },
+    {
+     "id": 16,
+     "name": "floor-16",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 150,
+     "y": 792,
+     "width": 368,
+     "height": 92
+    },
+    {
+     "id": 17,
+     "name": "floor-17",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 510,
+     "y": 850,
+     "width": 90,
+     "height": 28
+    },
+    {
+     "id": 18,
+     "name": "floor-18",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 842,
+     "y": 746,
+     "width": 420,
+     "height": 132
+    },
+    {
+     "id": 19,
+     "name": "floor-19",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 760,
+     "y": 840,
+     "width": 90,
+     "height": 28
+    },
+    {
+     "id": 20,
+     "name": "floor-20",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 880,
+     "y": 468,
+     "width": 306,
+     "height": 172
+    },
+    {
+     "id": 21,
+     "name": "floor-21",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 1232,
+     "y": 642,
+     "width": 98,
+     "height": 26
+    },
+    {
+     "id": 22,
+     "name": "floor-22",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 1306,
+     "y": 488,
+     "width": 40,
+     "height": 212
+    },
+    {
+     "id": 23,
+     "name": "floor-23",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 1306,
+     "y": 666,
+     "width": 294,
+     "height": 36
+    },
+    {
+     "id": 24,
+     "name": "floor-24",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 1356,
+     "y": 694,
+     "width": 94,
+     "height": 206
+    },
+    {
+     "id": 25,
+     "name": "floor-25",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 1306,
+     "y": 480,
+     "width": 156,
+     "height": 20
+    },
+    {
+     "id": 26,
+     "name": "floor-26",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 1372,
+     "y": 360,
+     "width": 72,
+     "height": 132
+    },
+    {
+     "id": 27,
+     "name": "floor-27",
+     "type": "floor",
+     "rotation": 0,
+     "visible": true,
+     "x": 1146,
+     "y": 252,
+     "width": 0,
+     "height": 0,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 68,
+       "y": -34
+      },
+      {
+       "x": 440,
+       "y": -34
+      },
+      {
+       "x": 490,
+       "y": 0
+      },
+      {
+       "x": 490,
+       "y": 58
+      },
+      {
+       "x": 412,
+       "y": 112
+      },
+      {
+       "x": 46,
+       "y": 112
+      },
+      {
+       "x": -4,
+       "y": 44
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Collision",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 28,
+     "name": "ai-desk-ring",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 488,
+     "y": 386,
+     "width": 320,
+     "height": 228,
+     "ellipse": true
+    },
+    {
+     "id": 29,
+     "name": "plant-1",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 140,
+     "y": 310,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 30,
+     "name": "plant-2",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 343,
+     "y": 310,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 31,
+     "name": "plant-3",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 515,
+     "y": 310,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 32,
+     "name": "plant-4",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 643,
+     "y": 310,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 33,
+     "name": "plant-5",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 840,
+     "y": 302,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 34,
+     "name": "plant-6",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 1076,
+     "y": 318,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 35,
+     "name": "plant-7",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 412,
+     "y": 424,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 36,
+     "name": "plant-8",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 412,
+     "y": 558,
+     "width": 36,
+     "height": 24,
+     "ellipse": true
+    },
+    {
+     "id": 37,
+     "name": "plant-9",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 469,
+     "y": 634,
+     "width": 56,
+     "height": 32,
+     "ellipse": true
+    },
+    {
+     "id": 38,
+     "name": "plant-10",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 844,
+     "y": 571,
+     "width": 36,
+     "height": 28,
+     "ellipse": true
+    },
+    {
+     "id": 39,
+     "name": "plant-11",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 839,
+     "y": 426,
+     "width": 36,
+     "height": 28,
+     "ellipse": true
+    },
+    {
+     "id": 40,
+     "name": "plant-12",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 1038,
+     "y": 640,
+     "width": 52,
+     "height": 28,
+     "ellipse": true
+    },
+    {
+     "id": 41,
+     "name": "plant-13",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 1142,
+     "y": 560,
+     "width": 52,
+     "height": 60,
+     "ellipse": true
+    },
+    {
+     "id": 42,
+     "name": "plant-14",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 829,
+     "y": 743,
+     "width": 36,
+     "height": 28,
+     "ellipse": true
+    },
+    {
+     "id": 43,
+     "name": "plant-15",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 122,
+     "y": 852,
+     "width": 56,
+     "height": 32,
+     "ellipse": true
+    },
+    {
+     "id": 44,
+     "name": "plant-16",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 267,
+     "y": 858,
+     "width": 56,
+     "height": 28,
+     "ellipse": true
+    },
+    {
+     "id": 45,
+     "name": "plant-17",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 552,
+     "y": 764,
+     "width": 40,
+     "height": 28,
+     "ellipse": true
+    },
+    {
+     "id": 46,
+     "name": "plant-18",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 766,
+     "y": 764,
+     "width": 40,
+     "height": 28,
+     "ellipse": true
+    },
+    {
+     "id": 47,
+     "name": "secretary-bookshelf",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 180,
+     "y": 400,
+     "width": 36,
+     "height": 50
+    },
+    {
+     "id": 48,
+     "name": "secretary-desk",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 236,
+     "y": 400,
+     "width": 124,
+     "height": 84
+    },
+    {
+     "id": 49,
+     "name": "meeting-table",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 204,
+     "y": 538,
+     "width": 150,
+     "height": 92
+    },
+    {
+     "id": 50,
+     "name": "cafe-counter",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 140,
+     "y": 780,
+     "width": 132,
+     "height": 50
+    },
+    {
+     "id": 51,
+     "name": "cafe-table-1",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 299,
+     "y": 766,
+     "width": 72,
+     "height": 44,
+     "ellipse": true
+    },
+    {
+     "id": 52,
+     "name": "cafe-table-2",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 424,
+     "y": 766,
+     "width": 72,
+     "height": 44,
+     "ellipse": true
+    },
+    {
+     "id": 53,
+     "name": "cafe-table-3",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 355,
+     "y": 808,
+     "width": 72,
+     "height": 44,
+     "ellipse": true
+    },
+    {
+     "id": 54,
+     "name": "lounge-sofa-left",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 910,
+     "y": 468,
+     "width": 50,
+     "height": 94
+    },
+    {
+     "id": 55,
+     "name": "lounge-sofa-back",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 960,
+     "y": 468,
+     "width": 110,
+     "height": 54
+    },
+    {
+     "id": 56,
+     "name": "lounge-table",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 975,
+     "y": 523,
+     "width": 88,
+     "height": 64,
+     "ellipse": true
+    },
+    {
+     "id": 57,
+     "name": "lounge-sofa-right",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 1082,
+     "y": 506,
+     "width": 60,
+     "height": 94
+    },
+    {
+     "id": 58,
+     "name": "pool-table",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 904,
+     "y": 740,
+     "width": 130,
+     "height": 74
+    },
+    {
+     "id": 59,
+     "name": "break-sofa",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 928,
+     "y": 826,
+     "width": 124,
+     "height": 52
+    },
+    {
+     "id": 60,
+     "name": "arcade",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 1166,
+     "y": 740,
+     "width": 62,
+     "height": 50
+    },
+    {
+     "id": 61,
+     "name": "beanbag",
+     "type": "blocked",
+     "rotation": 0,
+     "visible": true,
+     "x": 1196,
+     "y": 800,
+     "width": 72,
+     "height": 60,
+     "ellipse": true
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Interactables",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 62,
+     "name": "Marketing",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 253,
+     "y": 310,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "marketing"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "marketing"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "thinking"
+      }
+     ]
+    },
+    {
+     "id": 63,
+     "name": "Research",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 432,
+     "y": 310,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "thinking"
+      }
+     ]
+    },
+    {
+     "id": 64,
+     "name": "CVE Analyst",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 603,
+     "y": 310,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cve-analyst"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "cve"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "thinking"
+      }
+     ]
+    },
+    {
+     "id": 65,
+     "name": "Security Engineer",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 789,
+     "y": 310,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "security-desk-01"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "security"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "thinking"
+      }
+     ]
+    },
+    {
+     "id": 66,
+     "name": "Pen Tester",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 995,
+     "y": 310,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "pen-tester"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "pentest"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "thinking"
+      }
+     ]
+    },
+    {
+     "id": 67,
+     "name": "Secretary",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 206,
+     "y": 462,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "secretary"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "secretary"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "right"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "idle"
+      }
+     ]
+    },
+    {
+     "id": 68,
+     "name": "Meeting Room",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 280,
+     "y": 648,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "meeting-room"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "meeting"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "idle"
+      }
+     ]
+    },
+    {
+     "id": 69,
+     "name": "AI Core",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 648,
+     "y": 636,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "ai-core"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "hall"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "thinking"
+      }
+     ]
+    },
+    {
+     "id": 70,
+     "name": "Lounge",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 945,
+     "y": 612,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "down"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "idle"
+      }
+     ]
+    },
+    {
+     "id": 71,
+     "name": "Café",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 228,
+     "y": 852,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cafe"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "cafe"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "down"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "idle"
+      }
+     ]
+    },
+    {
+     "id": 72,
+     "name": "Break Room",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 1118,
+     "y": 828,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "break-room"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "break"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "down"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "idle"
+      }
+     ]
+    },
+    {
+     "id": 73,
+     "name": "Gym",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 1540,
+     "y": 686,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "gym"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "right"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "charging"
+      }
+     ]
+    },
+    {
+     "id": 74,
+     "name": "Training Ground",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 1388,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "training-ground"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "training"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "down"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "charging"
+      }
+     ]
+    },
+    {
+     "id": 75,
+     "name": "Entrance",
+     "type": "workstation",
+     "rotation": 0,
+     "visible": true,
+     "x": 680,
+     "y": 860,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "entrance"
+      },
+      {
+       "name": "room",
+       "type": "string",
+       "value": "entrance"
+      },
+      {
+       "name": "face",
+       "type": "string",
+       "value": "down"
+      },
+      {
+       "name": "action",
+       "type": "string",
+       "value": "idle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "AgentSpawns",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 76,
+     "name": "goku",
+     "type": "spawn",
+     "rotation": 0,
+     "visible": true,
+     "x": 789,
+     "y": 310,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "face",
+       "type": "string",
+       "value": "up"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Foreground",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 77,
+     "name": "plant-1",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 130,
+     "y": 250,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 322
+      }
+     ]
+    },
+    {
+     "id": 78,
+     "name": "plant-2",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 333,
+     "y": 250,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 322
+      }
+     ]
+    },
+    {
+     "id": 79,
+     "name": "plant-3",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 505,
+     "y": 250,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 322
+      }
+     ]
+    },
+    {
+     "id": 80,
+     "name": "plant-4",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 633,
+     "y": 250,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 322
+      }
+     ]
+    },
+    {
+     "id": 81,
+     "name": "plant-5",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 830,
+     "y": 242,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 314
+      }
+     ]
+    },
+    {
+     "id": 82,
+     "name": "plant-6",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 1066,
+     "y": 258,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 330
+      }
+     ]
+    },
+    {
+     "id": 83,
+     "name": "plant-7",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 402,
+     "y": 364,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 436
+      }
+     ]
+    },
+    {
+     "id": 84,
+     "name": "plant-8",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 402,
+     "y": 498,
+     "width": 56,
+     "height": 84,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 570
+      }
+     ]
+    },
+    {
+     "id": 85,
+     "name": "plant-9",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 459,
+     "y": 578,
+     "width": 76,
+     "height": 88,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 650
+      }
+     ]
+    },
+    {
+     "id": 86,
+     "name": "plant-10",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 834,
+     "y": 513,
+     "width": 56,
+     "height": 86,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 585
+      }
+     ]
+    },
+    {
+     "id": 87,
+     "name": "plant-11",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 829,
+     "y": 368,
+     "width": 56,
+     "height": 86,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 440
+      }
+     ]
+    },
+    {
+     "id": 88,
+     "name": "plant-12",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 1028,
+     "y": 582,
+     "width": 72,
+     "height": 86,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 654
+      }
+     ]
+    },
+    {
+     "id": 89,
+     "name": "plant-13",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 1132,
+     "y": 518,
+     "width": 72,
+     "height": 102,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 590
+      }
+     ]
+    },
+    {
+     "id": 90,
+     "name": "plant-14",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 819,
+     "y": 685,
+     "width": 56,
+     "height": 86,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 757
+      }
+     ]
+    },
+    {
+     "id": 91,
+     "name": "plant-15",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 112,
+     "y": 796,
+     "width": 76,
+     "height": 88,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 868
+      }
+     ]
+    },
+    {
+     "id": 92,
+     "name": "plant-16",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 257,
+     "y": 800,
+     "width": 76,
+     "height": 86,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 872
+      }
+     ]
+    },
+    {
+     "id": 93,
+     "name": "plant-17",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 542,
+     "y": 706,
+     "width": 60,
+     "height": 86,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 778
+      }
+     ]
+    },
+    {
+     "id": 94,
+     "name": "plant-18",
+     "type": "occluder",
+     "rotation": 0,
+     "visible": true,
+     "x": 756,
+     "y": 706,
+     "width": 60,
+     "height": 86,
+     "properties": [
+      {
+       "name": "sortY",
+       "type": "float",
+       "value": 778
+      }
+     ]
+    }
+   ],
+   "properties": [
+    {
+     "name": "image",
+     "type": "string",
+     "value": "../assets/backgrounds/office_foreground.png"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Triggers",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 95,
+     "name": "Marketing",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 140,
+     "y": 120,
+     "width": 200,
+     "height": 214,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "marketing"
+      }
+     ]
+    },
+    {
+     "id": 96,
+     "name": "Research",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 340,
+     "y": 120,
+     "width": 166,
+     "height": 214,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "research"
+      }
+     ]
+    },
+    {
+     "id": 97,
+     "name": "CVE Analyst",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 506,
+     "y": 120,
+     "width": 172,
+     "height": 214,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cve"
+      }
+     ]
+    },
+    {
+     "id": 98,
+     "name": "Security Operations",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 678,
+     "y": 120,
+     "width": 192,
+     "height": 214,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "security"
+      }
+     ]
+    },
+    {
+     "id": 99,
+     "name": "Pen Testing",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 870,
+     "y": 120,
+     "width": 230,
+     "height": 214,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "pentest"
+      }
+     ]
+    },
+    {
+     "id": 100,
+     "name": "Secretary",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 130,
+     "y": 360,
+     "width": 290,
+     "height": 140,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "secretary"
+      }
+     ]
+    },
+    {
+     "id": 101,
+     "name": "Meeting Room",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 130,
+     "y": 500,
+     "width": 290,
+     "height": 170,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "meeting"
+      }
+     ]
+    },
+    {
+     "id": 102,
+     "name": "Lounge",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 876,
+     "y": 370,
+     "width": 360,
+     "height": 264,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "lounge"
+      }
+     ]
+    },
+    {
+     "id": 103,
+     "name": "Café",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 130,
+     "y": 670,
+     "width": 410,
+     "height": 250,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cafe"
+      }
+     ]
+    },
+    {
+     "id": 104,
+     "name": "Entrance",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 540,
+     "y": 670,
+     "width": 280,
+     "height": 271,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "entrance"
+      }
+     ]
+    },
+    {
+     "id": 105,
+     "name": "Break Room",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 820,
+     "y": 670,
+     "width": 470,
+     "height": 250,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "break"
+      }
+     ]
+    },
+    {
+     "id": 106,
+     "name": "Gym",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 1290,
+     "y": 480,
+     "width": 382,
+     "height": 461,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gym"
+      }
+     ]
+    },
+    {
+     "id": 107,
+     "name": "Training Ground",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 1120,
+     "y": 150,
+     "width": 552,
+     "height": 330,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "training"
+      }
+     ]
+    },
+    {
+     "id": 108,
+     "name": "Main Hall",
+     "type": "room",
+     "rotation": 0,
+     "visible": true,
+     "x": 130,
+     "y": 334,
+     "width": 1160,
+     "height": 336,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "hall"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "nextlayerid": 8,
+ "nextobjectid": 109
+}

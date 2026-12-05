@@ -1,0 +1,13 @@
+[
+  {
+    "id": "goku",
+    "name": "Goku",
+    "role": "Security Engineer",
+    "character": "goku",
+    "room": "security",
+    "workstation": "security-desk-01",
+    "spawn": "goku",
+    "state": "idle",
+    "enabled": true
+  }
+]

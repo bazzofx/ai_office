@@ -1,0 +1,19 @@
+{
+  "atlas": "goku_atlas.json",
+  "scale": 0.72,
+  "speed": 140,
+  "sprintMultiplier": 1.7,
+  "shadow": { "rx": 18, "ry": 6 },
+  "headY": 92,
+  "special": "charging",
+  "holds": {
+    "charging": { "loopFrom": 4 }
+  },
+  "fallbacks": {
+    "working": "thinking",
+    "error": "idle_down"
+  },
+  "tints": {
+    "error": "#ff7a7a"
+  }
+}
