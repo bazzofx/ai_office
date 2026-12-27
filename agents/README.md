@@ -77,7 +77,9 @@ the office dialog shows only the last part.
 | `mcp__office__check_cves` | runs the CVE scanner, for everything or one topic, and updates the board |
 | `mcp__office__read_cve_board` | reads the board without checking the sources |
 | `mcp__office__queue_report` | hands finished work to the report queue (Elliot) |
+| `mcp__office__read_returned_request` | reads a request that came back with questions (Elliot) |
 | `mcp__office__read_report_request` | reads one request from the queue (Laboon) |
+| `mcp__office__return_report_request` | returns a request with questions instead of guessing (Laboon) |
 | `mcp__office__save_report` | renders and stores the finished report (Laboon) |
 
 The `office` MCP server is part of the agent server: nothing to install or start, and no port of

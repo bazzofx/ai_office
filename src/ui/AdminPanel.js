@@ -2,9 +2,10 @@
 // Add a section by adding an entry to `sections` in mountAdminPanel.
 import { el, holdKeyboard, releaseFocus } from './dom.js';
 import { bulmaSection } from './admin/bulmaSection.js';
+import { elliotModelSection } from './admin/elliotModelSection.js';
 
 export function mountAdminPanel(host, toggle, bus, client) {
-  const sections = [bulmaSection(bus, client)]; // { id, name, about, root, onOpen() }
+  const sections = [bulmaSection(bus, client), elliotModelSection(bus, client)]; // { id, name, about, root, onOpen() }
   let current = sections[0];
 
   const nav = el('nav', { className: 'admin-nav', ariaLabel: 'Admin sections' });

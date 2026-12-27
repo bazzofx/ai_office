@@ -55,7 +55,8 @@ export class AgentServerClient {
     let msg;
     try { msg = JSON.parse(text); } catch { return; }
     switch (msg.type) {
-      case 'hello': this.bus.emit('server:agents', msg.agents); if (msg.cve) this.bus.emit('cve:updated', msg.cve); if (msg.reports) this.bus.emit('reports:updated', msg.reports); break;
+      case 'hello': this.bus.emit('server:agents', msg.agents); if (msg.cve) this.bus.emit('cve:updated', msg.cve); if (msg.reports) this.bus.emit('reports:updated', msg.reports); if (msg.models) this.bus.emit('models:updated', msg.models); break;
+      case 'models': this.bus.emit('models:updated', msg.models); if (msg.agents) this.bus.emit('server:agents', msg.agents); break;
       case 'reports': this.bus.emit('reports:updated', msg.reports); break;
       case 'cve': this.bus.emit('cve:updated', msg.cve); break;
       case 'event': this.bus.emit('agent:event', msg.event); break;
@@ -89,5 +90,8 @@ export class AgentServerClient {
   cveMark(cveId, status) { return this.request('cve.mark', { cveId, status }); }
   cveSettings(settings) { return this.request('cve.settings', { settings }); }
   reportAct(reportId, action) { return this.request('report.act', { reportId, action }); }
+  reportRead(reportId) { return this.request('report.read', { reportId }); }
+  modelSettings(settings) { return this.request('model.settings', { settings }); }
+  ollamaModels(host) { return this.request('model.ollama', { host }); }
   answer(requestId, allow) { return this.request('answer', { requestId, allow }); }
 }

@@ -97,12 +97,20 @@ without rebuilding. `ResizeObserver` re-fits the canvas when its container chang
 - "Assigning tasks" uses what the SDK already has: the task list (`TaskCreate`/`TaskUpdate`)
   and subagents (`Agent`), shown as plan / delegate steps.
 - One agent hands work to another through the report queue only (`server/reports/`): Elliot's
-  `queue_report` adds a request, and `ReportQueue` gives Laboon the oldest one whenever
-  `AgentHub.onRunEnd` says she is free. Each report starts a new conversation, so one client's
+  `queue_report` adds a request in status `review`; after the person approves it, `ReportQueue`
+  gives it to Laboon as soon as `AgentHub.onRunEnd` says she is free. The server refuses her tools
+  on a request that isn't approved, so asking her directly can't skip the approval. Each report starts a new conversation, so one client's
   details can't reach the next report. She has no shell, files or web, because evidence contains
   text from tested sites: she returns wording, and the server escapes it and renders the HTML
   with the facts from the request. A `Stop` hook in `ClaudeRuntime` sends Elliot back once if he
   finishes without queueing: his instructions alone didn't make him do it. Failed reports are never retried without the person.
+- Why this split, and not more agents: testing depends on what each step discovers, so Elliot does all
+  of it in one conversation. Only the wording is handed over, as a structured record in which every
+  field is required ("Not determined" is allowed, an empty field isn't). The hand-over is not one-way:
+  `return_report_request` sends it back with questions (status `returned`), and the person's `ask`
+  resumes Elliot's conversation, which still has the context, unless the server restarted or his
+  chat was reset; then he has the stored request. `queue_report` with `replaces` makes a new
+  revision that needs approval again. `not_tested` is printed from the request, so she can't drop it.
 - `GET /api/reports/<id>` serves a finished report with a strict CSP and only for a localhost
   `Host` header (a site that points its own name at 127.0.0.1 gets a 404).
 - Office tools: the app's own functions reach agents through an in-process MCP server named

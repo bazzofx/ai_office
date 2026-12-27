@@ -72,6 +72,7 @@
 .cve-board.open ~ .report-board { right: 480px; }
 .report-board .cve-portrait { object-position: 50% 40%; }
 .report-card { --st: #8d96ad; }
+.report-card.st-review, .report-card.st-returned { --st: #ffd166; }
 .report-card.st-writing { --st: var(--cyan); }
 .report-card.st-done { --st: #7cf29a; }
 .report-card.st-failed { --st: #ff6b81; }
@@ -81,7 +82,11 @@
 }
 .report-target { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .cve-body .report-error { margin-top: 6px; color: #ff9aa8; font-size: 12px; overflow-wrap: anywhere; }
-.report-card details ul { margin: 6px 0 0; padding-left: 18px; }
+.report-board .cve-tabs button { padding-inline: 4px; }
+.handover h4 { margin: 10px 0 2px; font-size: 11px; color: var(--muted); }
+.handover p { margin: 0; white-space: pre-line; }
+.handover .verbatim { padding: 8px; background: #0d0f17; border-radius: 6px; font: 11.5px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+.handover-finding { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
 .flag.sev { background: none; border: 1px solid var(--sev); color: var(--sev); }
 .flag.sev-medium { --sev: #ffd166; }
 .flag.sev-low, .flag.sev-info { --sev: #8fb8ff; }
@@ -141,3 +146,8 @@
   .cve-board, .cve-board.open { transition: none; }
   .scanning .cve-portrait { animation: none; border-color: var(--cyan); }
 }
+
+.admin-inline { display: flex; gap: 6px; align-items: center; }
+.admin-inline input { flex: 1; min-width: 0; }
+.admin-models input[type="text"], .admin-models select { width: 280px; max-width: 100%; }
+.admin-models .admin-inline input { width: auto; }

@@ -9,7 +9,7 @@
   "model": "claude-sonnet-5-5",
   "skills": ["security-report"],
   "tools": {
-    "allow": ["Skill", "mcp__office__read_report_request", "mcp__office__save_report"],
+    "allow": ["Skill", "mcp__office__read_report_request", "mcp__office__return_report_request", "mcp__office__save_report"],
     "deny": ["Bash", "PowerShell", "Read", "Glob", "Grep", "Write", "Edit", "NotebookEdit", "Agent", "Monitor", "WebFetch", "WebSearch"]
   },
   "permissionMode": "ask",

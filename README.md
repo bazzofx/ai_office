@@ -62,6 +62,24 @@ the next task continues the same conversation until **New chat**.
 
 Restart the agent server after changing an agent. Details: [agents/README.md](agents/README.md).
 
+### Switching an agent's model (Elliot)
+
+**Admin → Elliot's model** runs Elliot on a different provider without changing anything
+else — his tools, skills, approvals and the office MCP all keep working, because every
+provider is reached through its Anthropic-compatible endpoint:
+
+| Provider | Needs | Models |
+|---|---|---|
+| Claude (default) | `ANTHROPIC_API_KEY` or your Claude Code login | the agent's own model |
+| DeepSeek | `DEEPSEEK_API_KEY` in `.env` | `deepseek-v4-pro`, `deepseek-flash` |
+| OpenRouter | `OPENROUTER_API_KEY` in `.env` | any OpenRouter model id |
+| Ollama (local) | Ollama 0.14+ running | your local models (the panel lists them) |
+
+Keys live in `.env` (see `.env.example`); the office never sends them to the browser.
+Add a key, restart the agent server, then pick the provider and model in the panel. The
+choice is saved per agent and used for the next task; a running conversation keeps its
+model until **New chat**. The plumbing is generic — other agents can be added the same way.
+
 ## Bulma and the CVE board
 
 Bulma (CVE Analyst) looks for new vulnerabilities and posts the important ones to the
@@ -86,8 +104,10 @@ The Admin panel has no login: the agent server only accepts the office page on t
 ## Laboon and the report queue
 
 When Elliot finishes a scan, test or review he hands the result to the **Report queue** (top bar,
-opens beside the CVE board) with his `queue_report` tool. Laboon writes each request up as soon as
-she is free, one at a time, oldest first. **This uses Claude for every report, without asking.**
+opens beside the CVE board) with his `queue_report` tool. It waits there under **Needs you**:
+read the hand-over, evidence included, then press **Approve** (or **Archive** to drop it). Laboon
+picks up approved requests as soon as she is free, one at a time. Nothing is written, and no Claude
+usage is spent on it, before you approve.
 
 - **Reports** lists the finished ones: open them in the browser, download them, or print to PDF.
   Each is one HTML file with everything built in, so it can be sent as it is.
@@ -96,7 +116,11 @@ she is free, one at a time, oldest first. **This uses Claude for every report, w
   redoes an old one).
 - Laboon only writes the wording. Severity, status, evidence and the list of findings are printed
   from Elliot's request; a report that drops, adds or repeats a finding is refused.
-- A failed report stays in the queue with its reason until you press **Write it**. Click Laboon to
+- If the hand-over contradicts itself or has a gap she would have to guess at, Laboon returns it with
+  questions, under **Needs you**. **Ask the tester** lets Elliot answer in the conversation where he
+  did the work; his new version needs your approval again. **Write as it is** has her write it
+  with the gaps named under limitations.
+- A failed report stays in the queue with its reason until you press **Try again**. Click Laboon to
   ask for a change to a finished one ("shorten the summary of R-0003").
 
 Requests and reports are stored in `%LOCALAPPDATA%\cyber-samurai-hq\data\reports` and can hold

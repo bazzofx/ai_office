@@ -163,7 +163,8 @@
       "Grep",
       "Skill",
       "mcp__office__read_cve_board",
-      "mcp__office__queue_report"
+      "mcp__office__queue_report",
+      "mcp__office__read_returned_request"
     ],
     "ask": [
       "Bash",

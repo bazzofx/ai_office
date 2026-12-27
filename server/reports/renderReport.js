@@ -141,7 +141,7 @@ ${card('Scope', prose(draft.scope ?? request.scope ?? 'Not recorded.'))}</div>
 ${draft.method ?? request.method ? card('Method', prose(draft.method ?? request.method)) : ''}
 ${isList ? `<h2 class="section-title">Findings</h2>${facts.length ? facts.map((f) => finding(f, words.get(f.ref))).join('\n') : card('No findings', '<p>The work described above did not turn up any weakness.</p>', 'card-green')}` : ''}
 ${(draft.sections ?? []).map((s) => card(s.heading, prose(s.body))).join('\n')}
-${draft.limitations ?? request.not_tested ? card('Limitations', prose(draft.limitations ?? request.not_tested), 'card-orange') : ''}
+${request.not_tested || draft.limitations ? card('Limitations', [request.not_tested, draft.limitations].filter(Boolean).map(prose).join('\n'), 'card-orange') : ''}
 ${draft.next_steps.length ? card('Next steps', `<ol>${draft.next_steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>`) : ''}
 <footer class="footer">Cyber Samurai · ${escapeHtml(id)} · ${day(writtenAt)} · Confidential</footer>
 </div>

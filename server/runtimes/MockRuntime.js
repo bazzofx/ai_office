@@ -14,11 +14,13 @@ const abortError = () => Object.assign(new Error('Task cancelled'), { name: 'Abo
 
 const mockRequest = (task) => ({
   title: '(mock) Web application test of shop.example.com', kind: 'pentest', target: 'https://shop.example.com',
-  authorisation: '(mock) Sample data: nothing was tested', scope: 'Sample data', summary: `(mock) Sample request for the task: ${task}`,
+  authorisation: '(mock) Sample data: nothing was tested', scope: 'Sample data', method: '(mock) None', summary: `(mock) Sample request for the task: ${task}`,
   findings: [
-    { title: '(mock) Missing rate limit on login', severity: 'medium', status: 'confirmed', affected: '/login', evidence: 'HTTP/1.1 200 OK (sample)' },
+    { title: '(mock) Missing rate limit on login', severity: 'medium', status: 'confirmed', affected: '/login', evidence: 'HTTP/1.1 200 OK (sample)',
+      reproduce: 'Not determined', impact: '(mock) Impact.', fix: '(mock) Fix.' },
     { title: "(mock) Another customer's order is readable", severity: 'high', status: 'confirmed', affected: '/api/orders/{id}',
-      evidence: 'GET /api/orders/1002 -> 200 (sample)', reproduce: '1. Sign in as test user A\n2. Request an order of test user B' },
+      evidence: 'GET /api/orders/1002 -> 200 (sample)', reproduce: '1. Sign in as test user A\n2. Request an order of test user B',
+      impact: '(mock) Impact.', fix: '(mock) Fix.' },
   ],
   not_tested: '(mock) Everything: this is sample data.',
 });
@@ -59,6 +61,13 @@ export class MockRuntime {
       await tool('save_report', reportId);
       await office.save_report.run(mockReport(reportId, request), { agent });
       return finish(`(mock) Saved ${reportId}. No model was called.`);
+    }
+    if (office.read_returned_request && reportId) {
+      const { request } = await office.read_returned_request.run({ id: reportId }, { agent });
+      await tool('read_returned_request', reportId);
+      await tool('queue_report', reportId);
+      await office.queue_report.run({ ...request, replaces: reportId }, { agent });
+      return finish(`(mock) Answered the questions about ${reportId}. No model was called.`);
     }
     emit('agent.message', { text: `(mock) On it: ${task}` });
     await tool('TaskCreate', 'Review the evidence', 'plan');

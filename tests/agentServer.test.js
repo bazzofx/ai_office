@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { approvalText, createClaudeTranslator, summarizeTool } from '../server/runtimes/claudeEvents.js';
 import { buildClaudeOptions, claudeReadiness } from '../server/runtimes/ClaudeRuntime.js';
+import { resolveProvider } from '../shared/modelSettings.js';
 import { MockRuntime } from '../server/runtimes/MockRuntime.js';
 import { AgentHub } from '../server/AgentHub.js';
 import { validateAgentEvent } from '../shared/agentEvents.js';
@@ -87,6 +88,17 @@ describe('Agent SDK options from the manifest', () => {
     expect(await decide('Read')).toBeUndefined();
     expect(o.env).toEqual({ PATH: 'x', CLAUDE_CODE_USE_POWERSHELL_TOOL: '1' });
     expect(buildClaudeOptions(goku, { cwd: '.', canUseTool: () => {} })).not.toHaveProperty('env');
+  });
+
+  it('runs an agent on a provider override: the model and Anthropic-compatible env', () => {
+    const provider = resolveProvider({ provider: 'deepseek', model: 'deepseek-v4-pro' }, { DEEPSEEK_API_KEY: 'k' });
+    const o = buildClaudeOptions(goku, { cwd: '.', env: { PATH: 'x' }, provider });
+    expect(o.model).toBe('deepseek-v4-pro'); // overrides the manifest's model
+    expect(o.env).toEqual({ PATH: 'x', ANTHROPIC_BASE_URL: 'https://api.deepseek.com/anthropic', ANTHROPIC_API_KEY: 'k' });
+    // No override: the manifest model, and no provider env injected.
+    const plain = buildClaudeOptions(goku, { cwd: '.', env: { PATH: 'x' } });
+    expect(plain.model).toBe('claude-opus-5-5');
+    expect(plain).not.toHaveProperty('env');
   });
 
   it('read-only agents lose write tools and are never asked', () => {

@@ -11,6 +11,7 @@
 import { spawnSync } from 'node:child_process';
 import { approvalText, createClaudeTranslator } from './claudeEvents.js';
 import { officeMcpServers } from '../officeTools.js';
+import { resolveProvider } from '../../shared/modelSettings.js';
 
 const PERMISSION_MODE = { ask: 'default', 'read-only': 'dontAsk', 'workspace-write': 'acceptEdits' };
 const WRITE_TOOLS = ['Write', 'Edit', 'NotebookEdit', 'Bash', 'PowerShell'];
@@ -33,7 +34,8 @@ function askHooks(agent) {
 const QUEUE_TOOL = 'mcp__office__queue_report';
 const HANDOVER_REMINDER = [
   'You have not called queue_report for this task.',
-  'If you scanned, tested or reviewed anything, however small and whatever you found, call mcp__office__queue_report now with every finding,',
+  'If you scanned, tested or reviewed anything, however small and whatever you found, call mcp__office__queue_report now with every finding',
+  '(and with `replaces` if you were answering questions about a returned request),',
   'then give your final message again in full, with the request id.',
   'Only if you refused the task or examined nothing: repeat your final message as it was, without mentioning this reminder.',
 ].join(' ');
@@ -94,7 +96,7 @@ export function claudeReadiness(env = process.env, login = () => localClaudeLogi
  * @param {{ cwd: string, sessionId?: string|null, abortController?: AbortController,
  *           canUseTool?: Function, limits?: {maxTurns:number,maxBudgetUsd:number}, stderr?: Function }} o
  */
-export function buildClaudeOptions(agent, { cwd, sessionId = null, abortController, canUseTool, limits = DEFAULT_LIMITS, stderr, mcpServers, env = process.env }) {
+export function buildClaudeOptions(agent, { cwd, sessionId = null, abortController, canUseTool, limits = DEFAULT_LIMITS, stderr, mcpServers, env = process.env, provider = null }) {
   const permissionMode = PERMISSION_MODE[agent.permissionMode] ?? 'default';
   const deny = [...agent.tools.deny];
   if (agent.permissionMode === 'read-only') deny.push(...WRITE_TOOLS.filter((t) => !deny.includes(t)));
@@ -112,7 +114,9 @@ export function buildClaudeOptions(agent, { cwd, sessionId = null, abortControll
     maxTurns: limits.maxTurns,
     maxBudgetUsd: limits.maxBudgetUsd,
   };
-  if (agent.model) options.model = agent.model;
+  // A provider override (DeepSeek, OpenRouter, Ollama) pins the model; else the manifest's.
+  if (provider?.model) options.model = provider.model;
+  else if (agent.model) options.model = agent.model;
   if (sessionId) options.resume = sessionId;
   if (abortController) options.abortController = abortController;
   // dontAsk never calls it; in default mode it decides everything nothing else approved.
@@ -123,32 +127,45 @@ export function buildClaudeOptions(agent, { cwd, sessionId = null, abortControll
   }
   const handover = handoverHooks(agent);
   if (handover) options.hooks = { ...options.hooks, ...handover };
+  const envPatch = {};
   // Claude Code only offers its PowerShell tool when this is set.
   if ([...allow, ...agent.tools.ask].includes('PowerShell') && !deny.includes('PowerShell')) {
-    options.env = { ...env, CLAUDE_CODE_USE_POWERSHELL_TOOL: '1' };
+    envPatch.CLAUDE_CODE_USE_POWERSHELL_TOOL = '1';
   }
+  // A non-Claude provider points the SDK at its Anthropic-compatible endpoint.
+  if (provider?.env) Object.assign(envPatch, provider.env);
+  if (Object.keys(envPatch).length) options.env = { ...env, ...envPatch };
   if (stderr) options.stderr = stderr;
   if (mcpServers) options.mcpServers = mcpServers;
   return options;
 }
 
 export class ClaudeRuntime {
-  constructor({ env = process.env, limits = DEFAULT_LIMITS, login = () => localClaudeLogin(), loadSdk = () => import('@anthropic-ai/claude-agent-sdk'), officeTools = [] } = {}) {
+  constructor({ env = process.env, limits = DEFAULT_LIMITS, login = () => localClaudeLogin(), loadSdk = () => import('@anthropic-ai/claude-agent-sdk'), officeTools = [], models = null } = {}) {
     this.officeTools = officeTools; // see server/officeTools.js
     this.login = login;
     this.env = env;
     this.limits = limits;
     this.loadSdk = loadSdk;
+    this.models = models; // ModelService: per-agent provider/model override (or null)
   }
 
-  /** Cached for a minute: `claude auth status` takes about a second. */
-  readiness() {
+  /**
+   * Can this agent run, and on what? A provider override (DeepSeek/OpenRouter/Ollama)
+   * needs only its key in .env; otherwise the shared Claude readiness (cached a minute).
+   */
+  readiness(agent) {
+    const override = agent && this.models?.get(agent.id);
+    if (override && override.provider && override.provider !== 'claude') {
+      const r = resolveProvider(override, this.env);
+      return r.ok ? { ok: true, auth: r.name, model: r.model } : { ok: false, reason: r.reason };
+    }
     const now = Date.now();
     if (!this.ready || now - this.readyAt > 60000) {
       this.ready = claudeReadiness(this.env, this.login);
       this.readyAt = now;
     }
-    return this.ready;
+    return override?.model ? { ...this.ready, model: override.model } : this.ready;
   }
 
   /**
@@ -171,9 +188,11 @@ export class ClaudeRuntime {
         : { behavior: 'deny', message: 'The person in the office declined this action. Continue without it or explain what you needed.' };
     };
 
+    const resolved = resolveProvider(this.models?.get(agent.id) ?? null, this.env);
     const stderrTail = [];
     const options = buildClaudeOptions(agent, {
       cwd, sessionId, abortController, canUseTool, limits: this.limits, env: this.env,
+      provider: resolved.ok ? resolved : null,
       mcpServers: officeMcpServers(sdk, agent, this.officeTools),
       stderr: (line) => { stderrTail.push(line); if (stderrTail.length > 20) stderrTail.shift(); },
     });

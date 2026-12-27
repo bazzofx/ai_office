@@ -32,10 +32,10 @@ export class AgentHub {
   status() {
     return [...this.agents.values()].map((a) => {
       const runtime = this.runtimeFor(a);
-      const ready = runtime ? runtime.readiness() : { ok: false, reason: `the ${a.runtime} runtime is not available yet` };
+      const ready = runtime ? runtime.readiness(a) : { ok: false, reason: `the ${a.runtime} runtime is not available yet` };
       const run = this.runs.get(a.id);
       return {
-        id: a.id, name: a.name, runtime: a.runtime, model: a.model,
+        id: a.id, name: a.name, runtime: a.runtime, model: ready.model ?? a.model,
         ready: ready.ok, reason: ready.reason ?? null, mock: Boolean(ready.mock), auth: ready.auth ?? null,
         busy: Boolean(run), task: run?.task ?? null,
         pending: [...this.approvals.entries()].filter(([, p]) => p.agentId === a.id).map(([id, p]) => ({ requestId: id, ...p.request })),
@@ -63,7 +63,7 @@ export class AgentHub {
     if (task.length > MAX_TASK_LENGTH) return { ok: false, error: `the task is longer than ${MAX_TASK_LENGTH} characters` };
     if (this.runs.has(agentId)) return { ok: false, error: `${agent.name} is still working on the last task` };
     const runtime = this.runtimeFor(agent);
-    const ready = runtime?.readiness() ?? { ok: false, reason: `the ${agent.runtime} runtime is not available yet` };
+    const ready = runtime?.readiness(agent) ?? { ok: false, reason: `the ${agent.runtime} runtime is not available yet` };
     if (!ready.ok) return { ok: false, error: ready.reason };
 
     const controller = new AbortController();

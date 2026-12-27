@@ -10,7 +10,8 @@
 //                     { type: 'cve.scan', query? }          check for CVEs now (no model call)
 //                     { type: 'cve.mark', cveId, status }   new | triage | dismissed
 //                     { type: 'cve.settings', settings }    save Bulma's query settings
-//                     { type: 'report.act', reportId, action }  write | archive | restore
+//                     { type: 'report.act', reportId, action }  approve | write | ask | archive | restore
+//                     { type: 'report.read', reportId }     the full hand-over, in the reply
 //   server -> office  { type: 'hello', agents: [...status], cve, reports }
 //                     { type: 'reports', reports }          the report queue
 //                     { type: 'cve', cve }                  board, settings and scan state
@@ -34,6 +35,7 @@ import { cveTools } from './cve/cveTools.js';
 import { ReportQueue } from './reports/ReportQueue.js';
 import { reportTools } from './reports/reportTools.js';
 import { REPORT_CSP } from './reports/renderReport.js';
+import { ModelService } from './models/ModelService.js';
 
 const REPO_DIR = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.env.HQ_SERVER_PORT ?? 8787);
@@ -69,9 +71,17 @@ const reports = new ReportQueue({
   onChange: () => broadcast({ type: 'reports', reports: reports.snapshot() }),
   startWriter: (task) => hub.submit(REPORT_AGENT, task, { fresh: true }),
   writerBusy: () => hub.runs.has(REPORT_AGENT),
+  // Not a fresh conversation: he answers with what he learned during the test.
+  askTester: (agentId, task) => hub.submit(agentId, task),
+});
+// Which provider and model each agent runs on. Keys come from .env; a change updates
+// everyone's readiness, so push the agent status with it.
+const models = new ModelService({
+  dir: defaultDataDir(),
+  onChange: () => broadcast({ type: 'models', models: models.snapshot(), agents: hub.status() }),
 });
 const officeTools = [...cveTools(cve), ...reportTools(reports)];
-const runtimes = { claude: new ClaudeRuntime({ officeTools }), mock: new MockRuntime({ officeTools }) };
+const runtimes = { claude: new ClaudeRuntime({ officeTools, models }), mock: new MockRuntime({ officeTools }) };
 const runtimeFor = (agent) => (forceMock ? runtimes.mock : runtimes[agent.runtime] ?? null);
 
 const clients = new Set();
@@ -119,9 +129,9 @@ const wss = new WebSocketServer({
 
 wss.on('connection', (ws) => {
   clients.add(ws);
-  ws.send(JSON.stringify({ type: 'hello', agents: hub.status(), cve: cve.snapshot(), reports: reports.snapshot() }));
+  ws.send(JSON.stringify({ type: 'hello', agents: hub.status(), cve: cve.snapshot(), reports: reports.snapshot(), models: models.snapshot() }));
   ws.on('close', () => clients.delete(ws));
-  ws.on('message', (raw) => {
+  ws.on('message', async (raw) => {
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
     let reply;
@@ -134,6 +144,9 @@ wss.on('connection', (ws) => {
       case 'cve.mark': reply = cve.mark(msg.cveId, msg.status); break;
       case 'cve.settings': reply = cve.saveSettings(msg.settings); break;
       case 'report.act': reply = reports.act(msg.reportId, msg.action); break;
+      case 'report.read': reply = reports.read(msg.reportId); break;
+      case 'model.settings': reply = models.save(msg.settings); break;
+      case 'model.ollama': reply = await models.ollamaModels(msg.host); break;
       case 'status': reply = { ok: true, agents: hub.status() }; break;
       default: reply = { ok: false, error: `unknown message type "${msg?.type}"` };
     }
@@ -147,7 +160,7 @@ http.listen(PORT, HOST, () => {
     console.log(`  ${s.ready ? '✓' : '✗'} ${s.id} (${forceMock ? 'mock' : s.runtime}${s.model ? `, ${s.model}` : ''})${s.reason ? ` — ${s.reason}` : ''}`);
   }
   if (agents.some((a) => a.id === CVE_AGENT)) cve.start(); // scheduled CVE checks
-  if (agents.some((a) => a.id === REPORT_AGENT)) reports.start(); // writes what is waiting
+  if (agents.some((a) => a.id === REPORT_AGENT)) reports.start(); // writes what is approved
 });
 
 const stop = async () => {
