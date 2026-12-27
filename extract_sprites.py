@@ -1,7 +1,7 @@
 """Cut a character sprite sheet into transparent frames and animations.
 
-Usage:  python extract_sprites.py            (processes reference/goku_sprite.png)
-Output: assets/goku/
+Usage:  python extract_sprites.py [goku|bulma]   (default goku; reads reference/<name>_sprite.png)
+Output: public/assets/characters/<name>/ (atlas) and sprites/<name>/ (frames, gifs, preview)
           frames/<animation>/<n>.png   transparent frames, all the same size
           gif/<animation>.gif          previews
           goku_atlas.png / .json / .js one row per animation, for the office app
@@ -12,6 +12,7 @@ Needs: pillow, numpy, opencv-python
 import base64
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import cv2
@@ -19,8 +20,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
-SHEET = ROOT / "reference" / "goku_sprite.png"
-NAME = "goku"
+NAME = sys.argv[1] if len(sys.argv) > 1 else "goku"
+SHEET = ROOT / "reference" / f"{NAME}_sprite.png"
 OUT = ROOT / "public" / "assets" / "characters" / NAME   # what the game loads
 WORK = ROOT / "sprites" / NAME                               # frames, gifs, preview (dev only)
 
@@ -48,6 +49,27 @@ MIRRORED = {"walk_left": "walk_right", "idle_left": "idle_right"}
 # height when switching animation (walk rows are the reference).
 SCALE = {"idle_up": 1.03, "idle_down": 1.07, "idle_right": 1.03, "thinking": 1.04}
 GLOW_ROWS = {"charging"}   # keep a soft, semi-transparent edge around the aura
+TEAL_IS_BACKGROUND = True   # drop panel-coloured pixels; off for teal-haired characters
+FEET_FROM_FRAME_1 = set()   # rows whose effects reach below or beside the feet
+
+if NAME == "bulma":
+    COLUMNS = [585, 706, 826, 945, 1061, 1181, 1302, 1425]
+    ROWS = {
+        "walk_down":  ((14, 109), 10),
+        "walk_right": ((139, 233), 10),
+        "walk_up":    ((259, 350), 10),
+        "idle_up":    ((377, 463), 5),
+        "idle_down":  ((490, 576), 5),
+        "idle_right": ((600, 684), 5),
+        "thinking":   ((710, 809), 4),
+        "working":    ((845, 953), 6),
+    }
+    SCALE = {"idle_up": 1.06, "idle_down": 1.08, "idle_right": 1.09}
+    GLOW_ROWS = {"working"}
+    TEAL_IS_BACKGROUND = False
+    FEET_FROM_FRAME_1 = {"working"}
+elif NAME != "goku":
+    raise SystemExit(f"No sheet layout for {NAME!r}: add its COLUMNS and ROWS")
 
 
 def background_for(rgb, top, bottom):
@@ -99,9 +121,19 @@ def cut_out(cell, bg, glow):
         # hair and suit are neutral, so this removes the halo without eating them.
         green_excess = cell[:, :, 1] - cell[:, :, 0]
         # dark panel fill, or the bright cyan panel border touching the hair
-        teal = ((green_excess >= 7) & (cell.max(axis=2) < 90)) | (green_excess >= 40)
+        teal = TEAL_IS_BACKGROUND & ((green_excess >= 7) & (cell.max(axis=2) < 90) | (green_excess >= 40))
         barrier &= ~teal
-    solid = silhouette(barrier.astype(np.uint8) * 255)
+    if not TEAL_IS_BACKGROUND:
+        # Only the soft grey-teal glow behind the figure, and only where it reaches
+        # the outside: the outline is near black and the hair far more saturated.
+        r, g, b = cell[:, :, 0], cell[:, :, 1], cell[:, :, 2]
+        halo = (g - r >= 1) & (g - r <= 32) & (np.abs(b - g) <= 13) & (b >= 28) & (b <= 68)
+        # the panel's bright border shines through at the top of each row
+        shine = (g - r >= 1) & (g - r <= 75) & (np.abs(b - g) <= 22) & (b >= 24) & (b <= 100)
+        shine[24:] = False
+        halo |= shine
+        barrier &= ~halo
+    solid = silhouette(barrier.astype(np.uint8) * 255, seal=2 if TEAL_IS_BACKGROUND else 1)
     if not glow:
         solid[teal] = 0
         solid = cv2.morphologyEx(solid, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
@@ -137,16 +169,20 @@ def horizontal_offsets(cells):
     return offsets
 
 
-def place(rgba, centre_x, scale=1.0):
+def feet_row(rgba):
+    return int(np.nonzero(rgba[:, :, 3] > 200)[0].max())
+
+
+def place(rgba, centre_x, scale=1.0, feet=None):
     """Put a cut-out on the fixed canvas: character centred, feet on BASELINE."""
     image = Image.fromarray(rgba)
     if scale != 1.0:
         image = image.resize((round(image.width * scale), round(image.height * scale)),
                              Image.Resampling.LANCZOS)
         centre_x = round(centre_x * scale)
-    ys = np.nonzero(np.array(image)[:, :, 3] > 200)[0]
+    feet = feet_row(np.array(image)) if feet is None else round(feet * scale)
     canvas = Image.new("RGBA", (FRAME_W, FRAME_H))
-    canvas.paste(image, (FRAME_W // 2 - centre_x, BASELINE - ys.max() - 1))
+    canvas.paste(image, (FRAME_W // 2 - centre_x, BASELINE - feet - 1))
     return canvas
 
 
@@ -172,7 +208,10 @@ def extract():
         offsets = horizontal_offsets(cells)
         # one anchor for the whole row, shifted per frame to cancel sheet jitter
         anchor = int(np.median([body_centre(c) - o for c, o in zip(cuts, offsets)]))
-        animations[name] = ([place(c, anchor + o, SCALE.get(name, 1.0))
+        feet = None
+        if name in FEET_FROM_FRAME_1:
+            anchor, feet = body_centre(cuts[0]), feet_row(cuts[0])
+        animations[name] = ([place(c, anchor + o, SCALE.get(name, 1.0), feet)
                               for c, o in zip(cuts, offsets)], fps)
 
     for name, source in MIRRORED.items():

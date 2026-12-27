@@ -1,0 +1,18 @@
+{
+  "id": "bulma",
+  "name": "Bulma",
+  "role": "CVE Analyst",
+  "character": "bulma",
+  "room": "cve",
+  "workstation": "cve-analyst",
+  "runtime": "claude",
+  "model": "claude-sonnet-5-5",
+  "skills": ["cve-check"],
+  "tools": {
+    "allow": ["Skill", "mcp__office__check_cves", "mcp__office__read_cve_board"],
+    "ask": ["WebFetch"],
+    "deny": ["Bash", "Write", "Edit", "NotebookEdit", "Agent", "WebSearch"]
+  },
+  "permissionMode": "ask",
+  "enabled": true
+}

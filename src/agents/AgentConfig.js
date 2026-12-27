@@ -1,4 +1,5 @@
-// Validates agent definitions from public/config/agents.json.
+// Validates the office fields of an agent (the roster served at /config/agents.json,
+// built from agents/<id>/agent.json; see shared/agentManifest.js for the runtime fields).
 // An agent names its character (sprite set) instead of embedding art details,
 // so adding an agent never touches engine code.
 
@@ -29,6 +30,7 @@ export function validateAgentConfig(raw) {
       state: raw.state ?? 'idle',
       task: raw.task ?? null,
       enabled: raw.enabled !== false,
+      order: Number.isFinite(raw.order) ? raw.order : 100, // roster order; the first agent starts selected
     },
   };
 }

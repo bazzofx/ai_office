@@ -37,6 +37,21 @@ export class Character {
     this.current = null; // resolved animation key currently playing
   }
 
+  /**
+   * Make the character clickable. Hit box in frame pixels: character.hitbox
+   * {x,y,w,h}, or a body-sized box above the feet anchor.
+   */
+  enableClick(actorId) {
+    const { anchor } = this.atlas;
+    const hb = this.character.hitbox ?? { x: anchor.x - 30, y: anchor.y - 96, w: 60, h: 98 };
+    this.sprite.setInteractive({
+      hitArea: new Phaser.Geom.Rectangle(hb.x, hb.y, hb.w, hb.h),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      useHandCursor: true,
+    });
+    this.sprite.setData('actorId', actorId);
+  }
+
   sync({ x, y, state, facing, moving }) {
     this.sprite.setPosition(Math.round(x), Math.round(y));
     this.shadow.setPosition(x, y);

@@ -4,13 +4,42 @@
     {
       "name": "office",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173
+    },
+    {
+      "name": "agent-server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "server"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "agent-server-mock",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "server:mock"
+      ],
+      "port": 8787
     },
     {
       "name": "sprite-preview",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "sprites/goku"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "sprites/goku"
+      ],
       "port": 8765
     }
   ]

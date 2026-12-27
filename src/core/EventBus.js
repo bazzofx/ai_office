@@ -5,8 +5,19 @@
 //   office:ready       { places }              map loaded; places agents can walk to
 //   agent:updated      agentModel              state/room/task/place/auto changed
 //   agent:activity     { agentId, text, time, level }
-//   agent:command      { agentId, type, value } UI -> game ('goto' | 'action' | 'auto')
+//   agent:command      { agentId, type, value } UI -> game ('goto' | 'action' | 'auto' | 'state')
 //   debug:toggled      boolean
+//   agent:open-request { agentId }             UI asks the game to open an agent's dialog
+//   agent:open         { agentId, portrait }   game -> dialog (portrait: atlas url + crop)
+//   ui:typing          boolean                 focus is in a text field: game releases the keyboard
+//   server:status      { online }              agent server link (src/net/AgentServerClient.js)
+//   server:agents      [status]                what the server can run, per agent
+//   agent:selected     { agentId, special }    the character that is steered changed
+//   cve:updated        { board, settings, scan }  CVE board state from the server
+//   cve:open / admin:open                      open the CVE board / the Admin panel
+//   agent:event        shared/agentEvents.js event from the server
+//   agent:approval     { requestId, agentId, tool, summary }   an agent asks to use a tool
+//   agent:approval-resolved { requestId, agentId, allow, by }
 export class EventBus {
   constructor() { this.handlers = new Map(); }
 

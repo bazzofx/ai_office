@@ -53,3 +53,62 @@ tried first and hid characters behind floor and glass pixels around the plants.
 ## Tooling
 Vite + Phaser 3.90 + Vitest. Static data is in `public/` so it can be edited
 without rebuilding. `ResizeObserver` re-fits the canvas when its container changes.
+
+## Agents: definitions in the repo, workspaces outside it
+- `agents/<id>/` holds `agent.json` (manifest), `AGENTS.md` (instructions) and
+  `skills/`; `agents/_office/` holds rules and skills shared by all agents.
+- `AGENTS.md`, not `CLAUDE.md`, is the source: DeepSeek Harness reads `AGENTS.md`
+  (then `CLAUDE.md`), the Claude Agent SDK reads `CLAUDE.md`. `npm run agents:prepare`
+  (`server/agents/workspace.js`) writes the right file per runtime, office rules first,
+  and copies skills to `.claude/skills/` or `.agents/skills/`. Both read the same `SKILL.md` format.
+- Workspaces live outside the repo (default `%LOCALAPPDATA%\cyber-samurai-hq\workspaces`):
+  both harnesses load instruction files from parent folders (dsh walks up to the
+  nearest `.git`), so inside the repo an agent would inherit the app's own
+  instructions, and its tools would act on the app's code. `prepareWorkspace` refuses a repo path.
+- Skills are copied, not symlinked (symlinks need Developer Mode on Windows), and
+  rebuilt on every run; the agent's `work/` folder is never touched.
+- The office roster (`/config/agents.json`) is generated from the manifests by a Vite
+  plugin (`server/agents/roster.js`) and carries only visual fields, no prompts, models or tools.
+- `shared/agentEvents.js` is the one event vocabulary (the seed's `agent.*` types).
+  Each runtime adapter (Phase 4: Agent SDK `query()` stream, `dsh --profile headless --json`)
+  will translate into it; the office will consume only these events.
+
+## Agent server and the character dialog
+- A separate Node process (`server/index.js`, port 8787) runs the agents; the office
+  is still a static app and talks to it over one WebSocket (`/ws`, proxied by Vite).
+  It listens on 127.0.0.1 only and accepts only the office's origins: agents can run
+  tools, so no other website open in the browser may hand them tasks.
+- `AgentHub` owns task runs (one per agent), approvals and session ids, with no
+  transport, so it is tested directly. Runtimes have one shape:
+  `readiness()` and `run({ agent, task, cwd, sessionId, signal, emit, requestApproval })`.
+- `ClaudeRuntime` calls the Agent SDK's `query()` with `cwd` = the agent's workspace and
+  `settingSources: ['project']`: it loads the workspace CLAUDE.md and `.claude/skills`,
+  and none of your own `~/.claude` settings or skills. `tools.allow` → `allowedTools`,
+  `tools.deny` → `disallowedTools`, everything else that needs approval reaches
+  `canUseTool`, which asks the office. `AskUserQuestion` is removed (nobody can
+  answer mid-task); turn and budget caps stop runaway tasks. Auth: `ANTHROPIC_API_KEY` if set, else the
+  local Claude Code login (detected with `claude auth status`, cached a minute). The SDK's
+  bundled Claude Code reads the same credentials, so nothing is configured. The login is
+  for personal use only: an office offered to others must use API keys (`HQ_CLAUDE_AUTH=api-key`).
+- `claudeEvents.js` translates the SDK stream into the shared events: reasoning →
+  `agent.thinking`, any tool running → `agent.working`, result → `agent.completed`/`agent.error`.
+  The office maps those to character states (`AgentStateManager`), and each character's
+  config decides the look: Goku's `fallbacks.working` is `charging` (his power-up).
+- "Assigning tasks" uses what the SDK already has: the task list (`TaskCreate`/`TaskUpdate`)
+  and subagents (`Agent`), shown as plan / delegate steps. Handing work to *other office
+  agents* (e.g. Laboon on dsh) is not built; it would be a new tool on the office MCP server.
+- Office tools: the app's own functions reach agents through an in-process MCP server named
+  `office` (`server/officeTools.js`, the SDK's `createSdkMcpServer`), created per task with only
+  the tools the agent's manifest names. Bulma can therefore run the CVE scanner without having a
+  shell. The tools themselves (`server/cve/cveTools.js`) don't depend on MCP or the SDK.
+- Not a standalone MCP server: that would be needed only to use the CVE board from other apps
+  (Claude Code, Claude Desktop). It should then call the running agent server instead of
+  opening `cve-board.json`, because two writers could overwrite each other's triage decisions.
+- `MockRuntime` emits the same events with no model (`npm run server:mock`), so the office
+  is built and tested without cost, as the seed asked (simulated events before real agents).
+- Dialog: DOM, built once and updated in place so typing is never interrupted. While
+  focus is inside it the scene disables Phaser's keyboard capture, otherwise W/A/S/D
+  could not be typed. The portrait is the character's card art when `character.json`
+  sets `portrait.image` (shown whole, as an `<img>`), otherwise a `portrait` crop of the
+  atlas drawn on a canvas with smoothing off.
+

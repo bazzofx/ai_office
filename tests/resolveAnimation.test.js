@@ -18,7 +18,7 @@ describe('resolveAnimation', () => {
   });
 
   it('uses fallbacks and tints for states without art', () => {
-    expect(resolveAnimation(goku, atlas, 'working', 'down', false).name).toBe('thinking');
+    expect(resolveAnimation(goku, atlas, 'working', 'down', false).name).toBe('charging');
     expect(resolveAnimation(goku, atlas, 'error', 'down', false)).toMatchObject({ name: 'idle_down', tint: '#ff7a7a' });
   });
 

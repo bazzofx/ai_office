@@ -2,20 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { EventBus } from '../src/core/EventBus.js';
 import { AgentManager } from '../src/agents/AgentManager.js';
 import { loadAgentConfigs, validateAgentConfig } from '../src/agents/AgentConfig.js';
-import { readJson } from './helpers.js';
+import { buildRoster } from '../server/agents/roster.js';
+
+const roster = () => buildRoster().roster;
 
 function setup() {
   const bus = new EventBus();
   const events = [];
   for (const e of ['agents:registered', 'agent:updated', 'agent:activity']) bus.on(e, (p) => events.push([e, p]));
   const manager = new AgentManager(bus, () => 0);
-  manager.register(loadAgentConfigs(readJson('public/config/agents.json')));
+  manager.register(loadAgentConfigs(roster()));
   return { manager, events };
 }
 
 describe('AgentConfig', () => {
-  it('accepts the shipped agents.json', () => {
-    expect(loadAgentConfigs(readJson('public/config/agents.json')).map((a) => a.id)).toEqual(['goku']);
+  it('accepts the roster built from agents/', () => {
+    expect(loadAgentConfigs(roster()).map((a) => a.id)).toEqual(['goku', 'bulma']);
   });
 
   it('rejects incomplete entries and skips disabled / duplicate ones', () => {

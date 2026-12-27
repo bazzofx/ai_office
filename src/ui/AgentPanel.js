@@ -41,6 +41,7 @@ export function mountAgentPanel(root, bus) {
         el('dt', { textContent: 'Task' }), el('dd', { textContent: agent.task ?? 'No task assigned' }),
         el('dt', { textContent: 'At' }), el('dd', { textContent: agent.place ?? 'on the floor' })),
       el('div', { className: 'actions' },
+        button('Give a task…', () => bus.emit('agent:open-request', { agentId: agent.id }), { className: 'primary' }),
         button('Think (T)', () => send('action', 'thinking'), { className: state === 'thinking' ? 'active' : '' }),
         ...(special ? [button('Power up (C)', () => send('action', special), { className: state === special ? 'active' : '' })] : []),
         button('Auto roam', () => send('auto', !agent.auto), { className: agent.auto ? 'active' : '', ariaPressed: String(agent.auto) }),
@@ -50,8 +51,14 @@ export function mountAgentPanel(root, bus) {
     );
   }
 
-  bus.on('agents:registered', (list) => { agent = list[0] ? { ...list[0] } : null; render(); });
+  const agents = new Map();
+  bus.on('agents:registered', (list) => {
+    for (const a of list) agents.set(a.id, a);
+    agent = list[0] ? { ...list[0] } : null;
+    render();
+  });
+  bus.on('agent:selected', (s) => { agent = agents.get(s.agentId) ?? agent; special = s.special; render(); });
   bus.on('office:ready', (info) => { places = info.places; special = info.special; render(); });
-  bus.on('agent:updated', (a) => { if (a.id === agent?.id) { agent = a; render(); } });
+  bus.on('agent:updated', (a) => { agents.set(a.id, a); if (a.id === agent?.id) { agent = a; render(); } });
   bus.on('debug:toggled', (on) => { debugOn = on; render(); });
 }

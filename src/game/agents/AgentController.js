@@ -68,6 +68,14 @@ export class AgentController {
     this.action = this.action === action ? 'idle' : action;
   }
 
+  /** Set a standing action from an agent event (not a toggle); stops walking. */
+  setActivity(action) {
+    this.path = [];
+    this.target = null;
+    this.auto = false;
+    this.action = action;
+  }
+
   setAuto(on) {
     this.auto = on;
     this.waitUntil = 0;

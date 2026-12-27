@@ -9,6 +9,7 @@ import { NavGrid } from '../navigation/NavGrid.js';
 import { AgentController } from '../agents/AgentController.js';
 import { registerCharacterAnimations } from '../animation/AnimationRegistry.js';
 import { Character } from '../entities/Character.js';
+import { portraitSource } from '../entities/portrait.js';
 import { KeyboardController, NO_KEYS } from '../input/KeyboardController.js';
 import { DebugOverlay } from '../debug/DebugOverlay.js';
 
@@ -53,7 +54,8 @@ export class OfficeScene extends Phaser.Scene {
         id: agent.id, name: agent.name, character, atlas: atlases[agent.character],
         textureKey: characterTexture(agent.character), x: spawn.x, y: spawn.y,
       });
-      return { id: agent.id, agent, character, controller, view };
+      view.enableClick(agent.id);
+      return { id: agent.id, agent, character, controller, view, portrait: portraitSource(character, atlases[agent.character]) };
     });
     // Phase 1: the first agent is steered by the user; others would follow their own events.
     this.selected = this.actors[0] ?? null;
@@ -70,7 +72,10 @@ export class OfficeScene extends Phaser.Scene {
       '`': () => this.setDebug(!this.debug.visible),
     });
 
-    this.input.on('pointerdown', (pointer) => {
+    // Clicking a character opens its dialog; clicking the floor walks the selected one there.
+    this.input.on('pointerdown', (pointer, over) => {
+      const clicked = over.map((o) => o.getData?.('actorId')).find(Boolean);
+      if (clicked) { this.openDialog(clicked); return; }
       if (!this.selected) return;
       const c = this.selected.controller;
       c.setAuto(false);
@@ -81,7 +86,10 @@ export class OfficeScene extends Phaser.Scene {
 
     const offCommand = bus.on('agent:command', (cmd) => this.command(cmd));
     const offDebug = bus.on('debug:set', (on) => this.setDebug(on));
-    this.events.once('shutdown', () => { offCommand(); offDebug(); });
+    const offOpen = bus.on('agent:open-request', ({ agentId }) => this.openDialog(agentId));
+    // While the person types in a dialog, the game must not eat W/A/S/D/T/C/G.
+    const offTyping = bus.on('ui:typing', (typing) => this.setKeyboard(!typing));
+    this.events.once('shutdown', () => { offCommand(); offDebug(); offOpen(); offTyping(); });
 
     bus.emit('office:ready', {
       places: places.map((p) => ({ id: p.id, name: p.name, room: p.room })),
@@ -109,9 +117,26 @@ export class OfficeScene extends Phaser.Scene {
       if (!c.goToPlace(value)) this.manager.log(actor.id, `can't reach ${value}`, 'warn');
     } else if (type === 'action') {
       c.act(value);
+    } else if (type === 'state') {
+      c.setActivity(value);
     } else if (type === 'auto') {
       c.setAuto(value ?? !c.auto);
     }
+  }
+
+  openDialog(agentId) {
+    const actor = this.actors.find((a) => a.id === agentId);
+    if (!actor) return;
+    this.selected = actor;
+    this.bus.emit('agent:selected', { agentId, special: actor.character.special ?? null });
+    this.bus.emit('agent:open', { agentId, portrait: actor.portrait });
+  }
+
+  setKeyboard(on) {
+    const kb = this.input.keyboard;
+    kb.enabled = on;
+    if (on) kb.enableGlobalCapture();
+    else { kb.disableGlobalCapture(); kb.resetKeys(); }
   }
 
   setDebug(on) {

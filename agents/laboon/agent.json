@@ -1,0 +1,16 @@
+{
+  "id": "laboon",
+  "name": "Laboon",
+  "role": "DeepSeek AI Researcher",
+  "character": "laboon",
+  "room": "research",
+  "workstation": "research",
+  "runtime": "dsh",
+  "skills": ["office:write-report", "deep-research"],
+  "tools": {
+    "allow": ["read", "web"],
+    "ask": ["bash", "write"]
+  },
+  "permissionMode": "ask",
+  "enabled": true
+}

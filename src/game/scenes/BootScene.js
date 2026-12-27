@@ -4,10 +4,10 @@
 import Phaser from 'phaser';
 import { parseTiledMap } from '../map/TiledMap.js';
 import { loadAgentConfigs } from '../../agents/AgentConfig.js';
+import { characterFolder } from '../entities/portrait.js';
 
 const MAP_URL = 'maps/office.tmj';
 const AGENTS_URL = 'config/agents.json';
-const characterFolder = (id) => `assets/characters/${id}/`;
 export const BACKGROUND_KEY = 'office-background';
 export const FOREGROUND_KEY = 'office-foreground';
 export const characterTexture = (id) => `character:${id}`;

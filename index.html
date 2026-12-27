@@ -8,10 +8,14 @@
 <body>
   <header class="topbar">
     <span class="brand"><span class="kanji">侍</span> Cyber Samurai HQ</span>
-    <span class="hint">WASD / arrows move · Shift run · click to walk · T think · C power up · G debug</span>
+    <span class="hint">Click a character to give it a task · WASD / arrows move · Shift run · click the floor to walk · T think · C power up · G debug</span>
+    <nav class="topbar-nav">
+      <button type="button" id="cve-toggle" aria-expanded="false">CVE board</button>
+      <button type="button" id="admin-toggle">Admin</button>
+    </nav>
   </header>
   <main class="layout">
-    <section id="game" aria-label="Office map. Click the floor to walk there."></section>
+    <section id="game" aria-label="Office map. Click a character to talk to it, or the floor to walk there."></section>
     <aside class="sidebar">
       <section id="agent-panel" class="card" aria-live="polite"></section>
       <section class="card log-card">
