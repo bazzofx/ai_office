@@ -1,6 +1,6 @@
 """Cut a character sprite sheet into transparent frames and animations.
 
-Usage:  python extract_sprites.py [goku|bulma]   (default goku; reads reference/<name>_sprite.png)
+Usage:  python extract_sprites.py [goku|bulma|elliot|laboon]   (default goku; reads reference/<name>_sprite.png)
 Output: public/assets/characters/<name>/ (atlas) and sprites/<name>/ (frames, gifs, preview)
           frames/<animation>/<n>.png   transparent frames, all the same size
           gif/<animation>.gif          previews
@@ -51,6 +51,9 @@ SCALE = {"idle_up": 1.03, "idle_down": 1.07, "idle_right": 1.03, "thinking": 1.0
 GLOW_ROWS = {"charging"}   # keep a soft, semi-transparent edge around the aura
 TEAL_IS_BACKGROUND = True   # drop panel-coloured pixels; off for teal-haired characters
 FEET_FROM_FRAME_1 = set()   # rows whose effects reach below or beside the feet
+BOXED = False               # sheet with grid lines and black-outlined figures (see cut_out_boxed)
+WHALE = False                # Laboon: spout and thoughts are not joined to the body (see whale_row)
+EFFECTS = {}                # boxed sheets: see-through pieces beside the body, as row: (left edge per frame, bottom)
 
 if NAME == "bulma":
     COLUMNS = [585, 706, 826, 945, 1061, 1181, 1302, 1425]
@@ -68,6 +71,47 @@ if NAME == "bulma":
     GLOW_ROWS = {"working"}
     TEAL_IS_BACKGROUND = False
     FEET_FROM_FRAME_1 = {"working"}
+elif NAME == "elliot":
+    # Column centres lie midway between the grid lines; half a cell stops short of them.
+    COLUMNS = [414, 560, 705, 851, 997, 1144, 1292, 1441]
+    HALF_CELL = 69
+    FRAME_W = 192           # the ghost and the terminal icons reach far to his right
+    ROWS = {
+        "walk_down":  ((35, 147), 10),
+        "walk_right": ((154, 264), 10),
+        "walk_up":    ((270, 381), 10),
+        "idle_up":    ((388, 495), 5),
+        "idle_down":  ((501, 604), 5),
+        "idle_right": ((614, 718), 5),
+        "thinking":   ((725, 850), 4),
+        "working":    ((856, 990), 5),
+    }
+    SCALE = {"idle_down": 1.03, "thinking": 0.89, "working": 0.80}
+    GLOW_ROWS = set()
+    BOXED = True
+    # ghost and terminal icons, measured on the sheet: they start 2-4 px right of the hood
+    EFFECTS = {
+        "thinking": ([484, 580, 707, 851, 998, 1143, 1292, 1442], 850),
+        "working":  ([484, 630, 775, 872, 1018, 1166, 1314, 1467], 932),
+    }
+elif NAME == "laboon":
+    SHEET_SIZE = (1535, 1024)
+    COLUMNS = [414, 560, 705, 852, 997, 1143, 1292, 1440]
+    HALF_CELL = 69
+    FRAME_W = 192           # thought clouds, laptop and icons reach far to her right
+    ROWS = {
+        "walk_down":  ((33, 148), 10),
+        "walk_right": ((152, 264), 10),
+        "walk_up":    ((268, 382), 10),
+        "idle_up":    ((386, 495), 5),
+        "idle_down":  ((499, 606), 5),
+        "idle_right": ((610, 720), 5),
+        "thinking":   ((724, 850), 4),
+        "working":    ((854, 991), 5),
+    }
+    SCALE = {"working": 0.86}
+    GLOW_ROWS = set()
+    WHALE = True
 elif NAME != "goku":
     raise SystemExit(f"No sheet layout for {NAME!r}: add its COLUMNS and ROWS")
 
@@ -155,6 +199,150 @@ def cut_out(cell, bg, glow):
     return rgba
 
 
+def cut_out_boxed(cell, effects=None):
+    """Cut a black-outlined figure from a near-black boxed cell.
+
+    Returns the RGBA cut-out and the mask of the body alone. Pieces beside the body
+    (ghost, icons) lie right of and above `effects` = (x, y) in the cell; they are
+    drawn soft and see-through. Without `effects` only the body is kept.
+    """
+    # the left edge of every cell is empty, so it gives the background per scanline
+    bg = np.median(cell[:, :8], axis=1)[:, None, :]
+    level = cell.max(axis=2)
+    kernel = np.ones((3, 3), np.uint8)
+
+    # The panel is about 14 bright, with a glow up to 24 near the figure. The figure is
+    # brighter than that or, in the dark folds of the hoodie, more purple, and it has an
+    # outline that is darker. Darkness further away is only the shadow on the floor.
+    r, g, b = cell[:, :, 0], cell[:, :, 1], cell[:, :, 2]
+    figure = (level > 27) | ((level > 17) & (b - g >= 4) & (r >= g))
+    figure &= ~((r - b >= 4) & (level < 40))   # warm glow in front of the face
+    if effects:
+        # the light cast by ghost and screens is dim and blue to green
+        figure &= ~(((g - r >= 5) | (b - r >= 20)) & (level < 38))
+        figure[:effects[1], effects[0]:] = False
+    figure = drop_specks(figure.astype(np.uint8) * 255, 6)
+    outline = (level < 10) & (cv2.dilate(figure, kernel, iterations=2) > 0)
+    wall = ((figure > 0) | outline).astype(np.uint8) * 255
+
+    # headroom, so the seal does not close the gap between a tall hood and the cell's top
+    solid = silhouette(np.pad(wall, ((8, 0), (0, 0))), seal=3)[8:]
+    if effects:
+        solid[:effects[1], effects[0]:] = 0
+    # the body is the largest piece
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(solid, 4)
+    body = np.where(labels == 1 + stats[1:, cv2.CC_STAT_AREA].argmax(), 255, 0).astype(np.uint8)
+    # shave off hairs one pixel wide
+    body = cv2.morphologyEx(body, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    body = fill_pinholes(body)
+
+    alpha = body.astype(np.float32) / 255
+    colour = cell.copy()
+    if effects:
+        soft = np.clip((np.abs(cell - bg).max(axis=2) - 14) / 60, 0, 1)
+        # a see-through dark backing keeps the ghost and the windows readable anywhere
+        strong = cv2.morphologyEx(((soft > 0.5) & (body == 0)).astype(np.uint8), cv2.MORPH_CLOSE,
+                                  cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+        outlines, _ = cv2.findContours(strong, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        backing = np.zeros_like(strong)
+        cv2.drawContours(backing, [o for o in outlines if cv2.contourArea(o) >= 80], -1, 1, cv2.FILLED)
+        backing = backing > 0
+        soft[backing] = np.maximum(soft[backing], 0.7)
+        soft[(soft < 0.06) | (body > 0)] = 0
+        edge = soft > 0
+        alpha[edge] = soft[edge]
+        full = np.broadcast_to(bg, cell.shape)
+        colour[edge] = full[edge] + (cell[edge] - full[edge]) / soft[edge][:, None]
+
+    rgba = np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype(np.uint8)
+    rgba[rgba[:, :, 3] == 0] = 0
+    return rgba, body
+
+
+def boxed_row(cells, name):
+    """Frames of one boxed row, placed by the body only (never by its effects)."""
+    edges, bottom = EFFECTS.get(name, (None, None))
+    effects = [(x - (c - HALF_CELL), bottom - ROWS[name][0][0]) for x, c in zip(edges, COLUMNS)] if edges else [None] * len(cells)
+    cuts, bodies = zip(*(cut_out_boxed(c, e) for c, e in zip(cells, effects)))
+    as_rgba = [np.dstack([np.zeros((*b.shape, 3), np.uint8), b]) for b in bodies]
+
+    def hood_centre(body):
+        ys, xs = np.nonzero(body)
+        top = ys < ys.min() + 35
+        return (xs[top].min() + xs[top].max()) / 2
+
+    hoods = [hood_centre(b) for b in bodies]
+    # Stand on the legs; when kneeling behind a laptop only the hood marks the middle.
+    legs = 0 if name == "working" else np.median([body_centre(b) - h for b, h in zip(as_rgba, hoods)])
+    scale = SCALE.get(name, 1.0)
+    return [place(cut, int(round(h + legs)), scale, feet_row(b))
+            for cut, b, h in zip(cuts, as_rgba, hoods)]
+
+
+def cut_out_whale(cell):
+    """Cut Laboon with her spout, thought clouds and icons from the flat near-black panel."""
+    level, red = cell.max(axis=2), cell[:, :, 0]
+    # the glow around water and icons is dim and has almost no red; her navy skin has
+    glow = (level < 110) & (red < 0.35 * level)
+    figure = drop_specks(((level > 21) & ~glow).astype(np.uint8) * 255, 3)
+    # only she has a black outline; black next to water, clouds or icons is sheet noise
+    kernel = np.ones((3, 3), np.uint8)
+    water = ((level > 110) & (cell[:, :, 2] - red > 50)).astype(np.uint8)
+    skin = ((figure > 0) & (cv2.dilate(water, kernel) == 0)).astype(np.uint8)
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(skin, 8)
+    skin = (labels == 1 + stats[1:, cv2.CC_STAT_AREA].argmax()).astype(np.uint8)
+    outline = (level < 5) & (cv2.dilate(skin, kernel, iterations=2) > 0)
+    wall = ((figure > 0) | outline).astype(np.uint8) * 255
+    solid = silhouette(np.pad(wall, 8), seal=1)[8:-8, 8:-8]
+    # shave one-pixel hairs off the outline, never off the figure itself
+    solid = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) | figure
+    _, labels = cv2.connectedComponents(solid, connectivity=8)
+    solid[~np.isin(labels, np.unique(labels[figure > 0]))] = 0      # black crumbs on their own
+    # Dim smudges around the water: keep dark pixels only as part of something body-sized,
+    # or inside something bright (the screens, the whale in her thoughts).
+    core = cv2.morphologyEx(np.where(cv2.dilate(water, kernel) > 0, 0, solid).astype(np.uint8),
+                            cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    core = cv2.dilate(drop_specks(core, 140), kernel, iterations=3) & solid
+    lit = np.where((level > 70) & (figure > 0), 255, 0).astype(np.uint8)
+    solid &= silhouette(np.pad(lit | core, 8), seal=1)[8:-8, 8:-8]
+    solid = fill_pinholes(drop_specks(solid, 4))
+
+    alpha = solid.astype(np.float32) / 255
+    colour = cell.copy()
+    soft = np.clip((level - 18) / 110, 0, 1)
+    soft[(solid > 0) | ~glow | (soft < 0.06)] = 0
+    edge = soft > 0
+    alpha[edge] = soft[edge]
+    colour[edge] = cell[edge] / np.maximum(soft[edge][:, None], 0.25)
+    rgba = np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype(np.uint8)
+    rgba[rgba[:, :, 3] == 0] = 0
+    return rgba
+
+
+def whale_row(cells, name):
+    """Frames of one of Laboon's rows, centred on her head: clouds and laptop never move her."""
+    cuts = [cut_out_whale(c) for c in cells]
+    scale = SCALE.get(name, 1.0)
+
+    def head(rgba):
+        """Left edge and width of the head at its widest, well above the tail."""
+        feet = feet_row(rgba)
+        rows = rgba[feet - round(76 / scale):feet - round(54 / scale), :, 3] > 200
+        xs = np.nonzero(rows.any(axis=0))[0]
+        return xs.min(), xs.max() - xs.min()
+
+    def standing(rgba):
+        """Lowest lit row: the shadow under shoes and laptop is black."""
+        lit = (rgba[:, :, 3] > 200) & (rgba[:, :, :3].max(axis=2) > 40)
+        return int(np.nonzero(lit.sum(axis=1) >= 4)[0].max())
+
+    half = head(cuts[0])[1] / 2      # frame 1 has nothing beside the head
+    feet = [standing(c) for c in cuts]
+    if name == "working":            # she sits still
+        feet = [int(np.median(feet))] * len(cuts)
+    return [place(c, int(round(head(c)[0] + half)), scale, f) for c, f in zip(cuts, feet)]
+
+
 def horizontal_offsets(cells):
     """How far each frame's head/torso sits from where it sits in frame 1."""
     gray = [cv2.cvtColor(c.astype(np.uint8), cv2.COLOR_RGB2GRAY) for c in cells]
@@ -202,8 +390,14 @@ def extract():
 
     animations = {}
     for name, ((top, bottom), fps) in ROWS.items():
-        bg = background_for(rgb, top, bottom)
         cells = [rgb[top:bottom, x - HALF_CELL:x + HALF_CELL] for x in COLUMNS]
+        if BOXED:
+            animations[name] = (boxed_row(cells, name), fps)
+            continue
+        if WHALE:
+            animations[name] = (whale_row(cells, name), fps)
+            continue
+        bg = background_for(rgb, top, bottom)
         cuts = [cut_out(c, bg, name in GLOW_ROWS) for c in cells]
         offsets = horizontal_offsets(cells)
         # one anchor for the whole row, shifted per frame to cancel sheet jitter
@@ -240,7 +434,7 @@ def save_preview(atlas_path, meta):
  body{{background:#14161f;color:#dde;font:14px system-ui;margin:24px}}
  main{{display:flex;flex-wrap:wrap;gap:16px}}
  figure{{margin:0;text-align:center;background:#282c3c;padding:8px;border-radius:8px}}
- canvas{{image-rendering:pixelated;width:256px;height:256px}}
+ canvas{{image-rendering:pixelated;height:256px}}
 </style>
 <h1>{NAME}</h1><main></main>
 <script>

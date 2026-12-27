@@ -4,3 +4,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Local scratch space (AV-whitelisted project dir); never committed
+.tmp/

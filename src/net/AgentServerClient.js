@@ -8,6 +8,7 @@
 //   agent:event              a shared/agentEvents.js event
 //   agent:approval           { requestId, agentId, tool, summary }
 //   cve:updated              { board, settings, scan }  see server/cve/CveService.js
+//   reports:updated          { blocked, items }          see server/reports/ReportQueue.js
 //   agent:approval-resolved  { requestId, agentId, allow, by }
 
 const REQUEST_TIMEOUT_MS = 10000;
@@ -54,7 +55,8 @@ export class AgentServerClient {
     let msg;
     try { msg = JSON.parse(text); } catch { return; }
     switch (msg.type) {
-      case 'hello': this.bus.emit('server:agents', msg.agents); if (msg.cve) this.bus.emit('cve:updated', msg.cve); break;
+      case 'hello': this.bus.emit('server:agents', msg.agents); if (msg.cve) this.bus.emit('cve:updated', msg.cve); if (msg.reports) this.bus.emit('reports:updated', msg.reports); break;
+      case 'reports': this.bus.emit('reports:updated', msg.reports); break;
       case 'cve': this.bus.emit('cve:updated', msg.cve); break;
       case 'event': this.bus.emit('agent:event', msg.event); break;
       case 'approval': this.bus.emit('agent:approval', msg); break;
@@ -86,5 +88,6 @@ export class AgentServerClient {
   cveScan(query) { return this.request('cve.scan', { query }); }
   cveMark(cveId, status) { return this.request('cve.mark', { cveId, status }); }
   cveSettings(settings) { return this.request('cve.settings', { settings }); }
+  reportAct(reportId, action) { return this.request('report.act', { reportId, action }); }
   answer(requestId, allow) { return this.request('answer', { requestId, allow }); }
 }

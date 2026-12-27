@@ -2,10 +2,11 @@
 // found and what the person decided about it, and stores Bulma's query settings.
 // Scans never call a model. State lives outside the repo, as two JSON files.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readJsonFile, writeJsonFile } from '../jsonFiles.js';
 import { defaultCveSettings, validateCveSettings } from '../../shared/cveSettings.js';
 
 const SCANNER = fileURLToPath(new URL('./scanner.py', import.meta.url));
@@ -72,22 +73,8 @@ export class CveService {
   }
 
   // ---- files ----
-  read(name) {
-    const path = join(this.dir, name);
-    if (!existsSync(path)) return null;
-    try { return JSON.parse(readFileSync(path, 'utf8')); } catch (err) {
-      // Keep the damaged file for inspection instead of overwriting the person's decisions.
-      renameSync(path, `${path}.damaged-${this.now()}`);
-      this.log.warn(`[cve] ${name} was unreadable and set aside: ${err.message}`);
-      return null;
-    }
-  }
-
-  write(name, value) {
-    const path = join(this.dir, name);
-    writeFileSync(`${path}.tmp`, JSON.stringify(value, null, 2));
-    renameSync(`${path}.tmp`, path); // never leaves a half-written file
-  }
+  read(name) { return readJsonFile(join(this.dir, name), { now: this.now, log: this.log, tag: 'cve' }); }
+  write(name, value) { writeJsonFile(join(this.dir, name), value); }
 
   saveBoard() { this.write('cve-board.json', { last: this.last, items: [...this.items.values()] }); }
 

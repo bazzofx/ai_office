@@ -1,0 +1,13 @@
+{
+  "atlas": "elliot_atlas.json",
+  "scale": 0.72,
+  "speed": 140,
+  "sprintMultiplier": 1.7,
+  "shadow": { "rx": 18, "ry": 6 },
+  "headY": 100,
+  "holds": { "working": { "loopFrom": 1 } },
+  "fallbacks": { "error": "idle_down" },
+  "tints": { "error": "#ff7a7a" },
+  "portrait": { "image": "portrait.png", "alt": "Elliot, pen tester" },
+  "hitbox": { "x": 63, "y": 20, "w": 66, "h": 104 }
+}

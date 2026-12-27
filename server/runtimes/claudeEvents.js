@@ -20,7 +20,7 @@ const baseName = (p) => String(p ?? '').split(/[\\/]/).pop();
 /** One short line describing a tool call, for the dialog and the activity log. */
 export function summarizeTool(name, input = {}) {
   switch (name) {
-    case 'Bash': return clip(input.command);
+    case 'Bash': case 'PowerShell': return clip(input.command);
     case 'Read': case 'Write': case 'Edit': case 'NotebookEdit': return baseName(input.file_path ?? input.notebook_path);
     case 'Glob': case 'Grep': return clip(input.pattern);
     case 'WebFetch': return clip(input.url);
@@ -32,6 +32,17 @@ export function summarizeTool(name, input = {}) {
     case 'TodoWrite': return `${input.todos?.length ?? 0} items`;
     default: return clip(Object.values(input).find((v) => typeof v === 'string') ?? '');
   }
+}
+
+/**
+ * Everything a person needs to decide on a tool call: the whole input, never shortened,
+ * so nothing can hide behind an ellipsis. Shown in the approval box.
+ */
+export function approvalText(name, input = {}) {
+  const main = { Bash: 'command', PowerShell: 'command', WebFetch: 'url' }[name];
+  const show = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
+  const rest = Object.entries(input).filter(([k]) => k !== main).map(([k, v]) => `${k}: ${show(v)}`);
+  return (main && input[main] !== undefined ? [show(input[main]), ...rest] : rest).join('\n');
 }
 
 /** What kind of step a tool is, so the dialog can show delegation and planning differently. */

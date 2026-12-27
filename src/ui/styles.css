@@ -138,7 +138,7 @@ button.icon:hover { color: var(--text); }
 .step.failed .step-mark { color: #ff5a5a; }
 .approval { border: 1px solid #ffd166; background: #2a2410; border-radius: 8px; padding: 8px 10px; display: flex; gap: 10px; align-items: center; }
 .approval p { margin: 0; flex: 1; min-width: 0; }
-.approval code { display: block; margin-top: 2px; font-size: 12px; color: #ffe7a3; overflow-wrap: anywhere; }
+.approval code { display: block; margin-top: 2px; font-size: 12px; color: #ffe7a3; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 180px; overflow-y: auto; }
 .task-form { display: flex; gap: 8px; align-items: flex-end; }
 .task-form textarea {
   flex: 1; resize: vertical; min-height: 40px; max-height: 160px; padding: 8px;

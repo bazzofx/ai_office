@@ -13,12 +13,14 @@ export class AgentHub {
    * @param {(agent) => {readiness(): {ok:boolean, reason?:string, mock?:boolean}, run(ctx): Promise<{sessionId}>}|null} o.runtimeFor
    * @param {(agent) => string} o.workspaceFor workspace dir (cwd) of an agent
    * @param {(msg: object) => void} o.broadcast to every connected client
+   * @param {(agentId: string, error: string|null) => void} o.onRunEnd a task ended; the agent is free again
    */
-  constructor({ agents, runtimeFor, workspaceFor, broadcast, approvalTimeoutMs = APPROVAL_TIMEOUT_MS, log = console }) {
+  constructor({ agents, runtimeFor, workspaceFor, broadcast, onRunEnd = () => {}, approvalTimeoutMs = APPROVAL_TIMEOUT_MS, log = console }) {
     this.agents = new Map(agents.map((a) => [a.id, a]));
     this.runtimeFor = runtimeFor;
     this.workspaceFor = workspaceFor;
     this.broadcast = broadcast;
+    this.onRunEnd = onRunEnd;
     this.approvalTimeoutMs = approvalTimeoutMs;
     this.log = log;
     this.runs = new Map();      // agentId -> { task, controller, done }
@@ -45,11 +47,15 @@ export class AgentHub {
     const event = agentEvent(agentId, type, data);
     const { ok, errors } = validateAgentEvent(event);
     if (!ok) { this.log.warn(`[hub] dropped invalid event ${type}: ${errors.join('; ')}`); return; }
+    const run = this.runs.get(agentId);
+    if (run && type === 'agent.error') run.error = data.message;
+    if (run && type === 'agent.stopped') run.error = 'Stopped.';
     this.broadcast({ type: 'event', event });
   }
 
-  /** Start a task. Resolves when it is accepted (not when it finishes); `done` settles at the end. */
-  submit(agentId, text) {
+  /** Start a task. Resolves when it is accepted (not when it finishes); `done` settles at the end.
+   *  `fresh` starts a new conversation, so nothing from earlier tasks reaches this one. */
+  submit(agentId, text, { fresh = false } = {}) {
     const agent = this.agents.get(agentId);
     const task = typeof text === 'string' ? text.trim() : '';
     if (!agent) return { ok: false, error: `unknown agent "${agentId}"` };
@@ -61,7 +67,8 @@ export class AgentHub {
     if (!ready.ok) return { ok: false, error: ready.reason };
 
     const controller = new AbortController();
-    const run = { task, controller, done: null };
+    const run = { task, controller, done: null, error: null };
+    if (fresh) this.sessions.delete(agentId);
     this.runs.set(agentId, run);
     this.emit(agentId, 'agent.started', { task, runtime: agent.runtime, mock: Boolean(ready.mock) });
 
@@ -84,6 +91,7 @@ export class AgentHub {
         }
       } finally {
         this.runs.delete(agentId);
+        this.onRunEnd(agentId, run.error);
       }
     })();
     return { ok: true };

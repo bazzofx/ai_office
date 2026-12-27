@@ -68,6 +68,26 @@
 .cve-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 .cve-board footer { display: flex; justify-content: flex-end; }
 
+/* ---- Report queue: same look, opens beside the CVE board when both are open ---- */
+.cve-board.open ~ .report-board { right: 480px; }
+.report-board .cve-portrait { object-position: 50% 40%; }
+.report-card { --st: #8d96ad; }
+.report-card.st-writing { --st: var(--cyan); }
+.report-card.st-done { --st: #7cf29a; }
+.report-card.st-failed { --st: #ff6b81; }
+.report-status {
+  flex: none; width: 64px; height: 52px; display: grid; place-content: center; text-align: center; color: var(--st);
+  border: 2px solid var(--st); border-radius: 10px; background: #0d0f17; font-size: 11px; font-weight: 700;
+}
+.report-target { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.cve-body .report-error { margin-top: 6px; color: #ff9aa8; font-size: 12px; overflow-wrap: anywhere; }
+.report-card details ul { margin: 6px 0 0; padding-left: 18px; }
+.flag.sev { background: none; border: 1px solid var(--sev); color: var(--sev); }
+.flag.sev-medium { --sev: #ffd166; }
+.flag.sev-low, .flag.sev-info { --sev: #8fb8ff; }
+.cve-links a.primary { font-weight: 700; }
+@media (max-width: 960px) { .cve-board.open ~ .report-board { right: 10px; z-index: 21; } }
+
 /* ---- Admin panel ---- */
 .admin-panel {
   width: min(980px, calc(100vw - 24px)); height: min(760px, calc(100vh - 24px)); padding: 0; color: var(--text);

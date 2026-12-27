@@ -95,8 +95,16 @@ without rebuilding. `ResizeObserver` re-fits the canvas when its container chang
   The office maps those to character states (`AgentStateManager`), and each character's
   config decides the look: Goku's `fallbacks.working` is `charging` (his power-up).
 - "Assigning tasks" uses what the SDK already has: the task list (`TaskCreate`/`TaskUpdate`)
-  and subagents (`Agent`), shown as plan / delegate steps. Handing work to *other office
-  agents* (e.g. Laboon on dsh) is not built; it would be a new tool on the office MCP server.
+  and subagents (`Agent`), shown as plan / delegate steps.
+- One agent hands work to another through the report queue only (`server/reports/`): Elliot's
+  `queue_report` adds a request, and `ReportQueue` gives Laboon the oldest one whenever
+  `AgentHub.onRunEnd` says she is free. Each report starts a new conversation, so one client's
+  details can't reach the next report. She has no shell, files or web, because evidence contains
+  text from tested sites: she returns wording, and the server escapes it and renders the HTML
+  with the facts from the request. A `Stop` hook in `ClaudeRuntime` sends Elliot back once if he
+  finishes without queueing: his instructions alone didn't make him do it. Failed reports are never retried without the person.
+- `GET /api/reports/<id>` serves a finished report with a strict CSP and only for a localhost
+  `Host` header (a site that points its own name at 127.0.0.1 gets a 404).
 - Office tools: the app's own functions reach agents through an in-process MCP server named
   `office` (`server/officeTools.js`, the SDK's `createSdkMcpServer`), created per task with only
   the tools the agent's manifest names. Bulma can therefore run the CVE scanner without having a

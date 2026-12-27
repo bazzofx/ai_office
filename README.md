@@ -8,7 +8,8 @@ skills and tool limits:
 |---|---|---|
 | Goku | Security Engineer | runs on Claude |
 | Bulma | CVE Analyst, keeps the CVE board | runs on Claude |
-| Laboon | DeepSeek AI Researcher | defined only: no DeepSeek runtime or sprite art yet |
+| Elliot | Pen Tester, only for targets we own or may test in writing | runs on Claude |
+| Laboon | Report Writer, works through the report queue | runs on Claude |
 
 ## Run
 
@@ -44,7 +45,7 @@ The task goes to the agent server, which runs it on the agent's runtime in its w
 
 Each step appears in the dialog: ▸ tools, ✦ skills, ☐ planned tasks (TaskCreate),
 ⇢ work delegated to a subagent. Tools listed under `tools.ask` in `agent.json` (Goku: Bash)
-wait for **Allow once / Deny** in the dialog (denied after 5 minutes). Read-only shell
+wait for **Allow once / Deny** in the dialog, which shows the whole command (denied after 5 minutes). Read-only shell
 commands (`whoami`, `ls`, `git status`…) are approved by Claude Code itself without asking. **Stop** cancels the task;
 the next task continues the same conversation until **New chat**.
 
@@ -82,6 +83,25 @@ score, the look-back period and the topics with their keywords. The NVD feed cov
 Board and settings are stored in `%LOCALAPPDATA%\cyber-samurai-hq\data` (`HQ_DATA` to change it).
 The Admin panel has no login: the agent server only accepts the office page on this machine.
 
+## Laboon and the report queue
+
+When Elliot finishes a scan, test or review he hands the result to the **Report queue** (top bar,
+opens beside the CVE board) with his `queue_report` tool. Laboon writes each request up as soon as
+she is free, one at a time, oldest first. **This uses Claude for every report, without asking.**
+
+- **Reports** lists the finished ones: open them in the browser, download them, or print to PDF.
+  Each is one HTML file with everything built in, so it can be sent as it is.
+- **Layout**: `public/reference/global_report.css` and `cyber_samurai_banner.jpg`, applied by
+  `server/reports/renderReport.js`. A CSS change shows in reports written after it (**Write again**
+  redoes an old one).
+- Laboon only writes the wording. Severity, status, evidence and the list of findings are printed
+  from Elliot's request; a report that drops, adds or repeats a finding is refused.
+- A failed report stays in the queue with its reason until you press **Write it**. Click Laboon to
+  ask for a change to a finished one ("shorten the summary of R-0003").
+
+Requests and reports are stored in `%LOCALAPPDATA%\cyber-samurai-hq\data\reports` and can hold
+confidential findings. The mock server keeps its samples in `reports-mock`.
+
 ## Controls
 
 | Key | Action |
@@ -102,6 +122,7 @@ the same actions, "Go to" for every place, Auto roam, and an activity log.
 ```
 agents/                      agent definitions: <id>/agent.json, AGENTS.md, skills/ (see agents/README.md)
 server/cve/                  CVE board: scanner.py (sources, ranking), CveService (schedule, storage), cveTools
+server/reports/              report queue: ReportQueue (order, storage), reportTools, renderReport (HTML)
 server/officeTools.js        gives an agent the office's own tools (mcp__office__*)
 server/                      agent server (Node): index.js (HTTP + WebSocket), AgentHub (task runs,
                              approvals), runtimes/ (ClaudeRuntime, MockRuntime), agents/ (registry,
@@ -164,7 +185,8 @@ editing map.js.
 ## Adding a character / agent
 
 1. Cut its sheet into an atlas (`python extract_sprites.py <id>`; a new sheet needs its layout added there) into
-   `public/assets/characters/<id>/`: 128×128 frames, feet on the same baseline,
+   `public/assets/characters/<id>/`: 128 px high frames (Elliot's are 192 wide for the
+   things beside him), feet on the same baseline,
    one row per animation (`walk_*`, `idle_*`, `thinking`, specials).
 2. Add `character.json` next to it (copy Goku's): `scale`, `speed`, `special`,
    `holds`, `fallbacks` for states without art (`working`, `error`), `tints`.

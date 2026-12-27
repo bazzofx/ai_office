@@ -6,7 +6,7 @@ Security and pentest tools are only used on targets we own or have written autho
 
 | Tool | Category | Agent |
 |---|---|---|
-| [Argus](#argus) | Web app testing / pentest agent | Web app tester |
+| [Argus](#argus) | Web app testing / pentest agent | Elliot |
 
 ---
 
@@ -14,7 +14,7 @@ Security and pentest tools are only used on targets we own or have written autho
 
 - **Link:** https://github.com/rootfaiyaz/argus
 - **Category:** Web app testing / pentest agent (local LLM)
-- **Agent:** Web app tester
+- **Agent:** Elliot (Pen Tester)
 - **Requirements:** Python 3.11+, llama.cpp (`llama-server`), a GGUF model from Hugging Face. Remote backends (OpenAI-compatible, Anthropic, Ollama, OpenRouter) are optional.
 
 **What it is.** A terminal coding and pentest agent that runs locally on llama.cpp, with no API keys or telemetry by default. It is tuned for small quantized models with short context. It has two profiles: `coding` and `pentest`. The pentest profile ships with `web-recon` and `access-control-testing` skills. It keeps a coverage checklist and findings that survive context compaction, and `/report` exports them sorted by severity. Browsing goes through the external ego-browser skill.
@@ -27,7 +27,7 @@ cd argus
 ./install.sh              # add --with-model to also download the model
 ```
 
-**How the web app tester uses it**
+**How Elliot uses it** (skill `web-app-pentest`)
 
 ```bash
 argus-serve ~/models/<model>.gguf      # start the local model server

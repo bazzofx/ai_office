@@ -1,15 +1,16 @@
 {
   "id": "laboon",
   "name": "Laboon",
-  "role": "DeepSeek AI Researcher",
+  "role": "Report Writer",
   "character": "laboon",
   "room": "research",
   "workstation": "research",
-  "runtime": "dsh",
-  "skills": ["office:write-report", "deep-research"],
+  "runtime": "claude",
+  "model": "claude-sonnet-5-5",
+  "skills": ["security-report"],
   "tools": {
-    "allow": ["read", "web"],
-    "ask": ["bash", "write"]
+    "allow": ["Skill", "mcp__office__read_report_request", "mcp__office__save_report"],
+    "deny": ["Bash", "PowerShell", "Read", "Glob", "Grep", "Write", "Edit", "NotebookEdit", "Agent", "Monitor", "WebFetch", "WebSearch"]
   },
   "permissionMode": "ask",
   "enabled": true

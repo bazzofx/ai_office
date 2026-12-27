@@ -47,7 +47,7 @@ today, copy its folder into `_office/skills/` or the agent's `skills/` and list 
 | List | Effect |
 |---|---|
 | `allow` | runs without asking |
-| `ask` | you allow or deny each use in the dialog |
+| `ask` | you allow or deny each use in the dialog (`Agent` = starting a subagent, which has the same limits; `PowerShell` is only offered when listed) |
 | `deny` | removed: the agent doesn't have the tool |
 
 **`allow` is not a complete whitelist.** With `permissionMode: "ask"`, a tool that is in no list
@@ -76,6 +76,9 @@ the office dialog shows only the last part.
 |---|---|
 | `mcp__office__check_cves` | runs the CVE scanner, for everything or one topic, and updates the board |
 | `mcp__office__read_cve_board` | reads the board without checking the sources |
+| `mcp__office__queue_report` | hands finished work to the report queue (Elliot) |
+| `mcp__office__read_report_request` | reads one request from the queue (Laboon) |
+| `mcp__office__save_report` | renders and stores the finished report (Laboon) |
 
 The `office` MCP server is part of the agent server: nothing to install or start, and no port of
 its own. An agent gets only the tools its `allow` or `ask` list names. Other apps (Claude Desktop,

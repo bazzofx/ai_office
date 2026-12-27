@@ -11,6 +11,7 @@ import { mountAgentPanel } from './ui/AgentPanel.js';
 import { mountActivityLog } from './ui/ActivityLog.js';
 import { mountAgentDialog } from './ui/AgentDialog.js';
 import { mountCveBoard } from './ui/CveBoard.js';
+import { mountReportQueue } from './ui/ReportQueue.js';
 import { mountAdminPanel } from './ui/AdminPanel.js';
 import './ui/styles.css';
 import './ui/panels.css';
@@ -26,6 +27,7 @@ const client = new AgentServerClient(bus);
 mountAgentStateManager(bus, agentManager);
 mountAgentDialog(document.getElementById('game'), bus, client);
 mountCveBoard(document.body, document.getElementById('cve-toggle'), bus, client);
+mountReportQueue(document.body, document.getElementById('report-toggle'), bus, client);
 mountAdminPanel(document.body, document.getElementById('admin-toggle'), bus, client);
 client.connect();
 

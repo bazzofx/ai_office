@@ -10,7 +10,7 @@ export function officeToolsFor(agent, tools) {
 
 /**
  * @param {object} sdk the Claude Agent SDK module
- * @param {Array<{name, description, schema, run}>} tools `run(args)` returns plain data
+ * @param {Array<{name, description, schema, run}>} tools `run(args, { agent })` returns plain data
  * @returns {object|undefined} value for the SDK's `mcpServers` option
  */
 export function officeMcpServers(sdk, agent, tools) {
@@ -21,7 +21,7 @@ export function officeMcpServers(sdk, agent, tools) {
       name: 'office',
       tools: mine.map((t) => sdk.tool(t.name, t.description, t.schema, async (args) => {
         try {
-          return { content: [{ type: 'text', text: JSON.stringify(await t.run(args)) }] };
+          return { content: [{ type: 'text', text: JSON.stringify(await t.run(args, { agent })) }] };
         } catch (err) {
           return { isError: true, content: [{ type: 'text', text: err.message }] };
         }

@@ -17,7 +17,7 @@ function setup() {
 
 describe('AgentConfig', () => {
   it('accepts the roster built from agents/', () => {
-    expect(loadAgentConfigs(roster()).map((a) => a.id)).toEqual(['goku', 'bulma']);
+    expect(loadAgentConfigs(roster()).map((a) => a.id)).toEqual(['goku', 'bulma', 'elliot', 'laboon']);
   });
 
   it('rejects incomplete entries and skips disabled / duplicate ones', () => {

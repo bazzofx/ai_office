@@ -51,7 +51,7 @@ describe('registry', () => {
   it('loads the repo agents with their instructions and skills', () => {
     const { agents, office, errors } = loadAgents(REPO_AGENTS);
     expect(errors).toEqual([]);
-    expect(agents.map((a) => [a.id, a.runtime])).toEqual([['bulma', 'claude'], ['goku', 'claude'], ['laboon', 'dsh']]);
+    expect(agents.map((a) => [a.id, a.runtime])).toEqual([['bulma', 'claude'], ['elliot', 'claude'], ['goku', 'claude'], ['laboon', 'claude']]);
     expect(office.instructions).toMatch(/office rules/);
     const goku = agents.find((a) => a.id === 'goku');
     expect(goku.instructions).toMatch(/Security Engineer/);
@@ -76,7 +76,7 @@ describe('registry', () => {
     writeFileSync(join(dir, 'broken', 'agent.json'), '{ nope');
 
     const { agents, errors } = loadAgents(dir);
-    expect(agents.map((a) => a.id)).toEqual(['bulma', 'goku', 'laboon']);
+    expect(agents.map((a) => a.id)).toEqual(['bulma', 'elliot', 'goku', 'laboon']);
     const text = errors.join('\n');
     expect(text).toMatch(/bad-runtime: .*runtime/);
     expect(text).toMatch(/wrong-folder: .*must match the folder/);
@@ -90,7 +90,7 @@ describe('registry', () => {
 describe('workspaces', () => {
   const { agents, office } = loadAgents(REPO_AGENTS);
   const goku = agents.find((a) => a.id === 'goku');
-  const laboon = agents.find((a) => a.id === 'laboon');
+  const laboon = { ...agents.find((a) => a.id === 'laboon'), runtime: 'dsh' };
 
   it('lays out a Claude agent for the Agent SDK', () => {
     const ws = prepareWorkspace(goku, office, { root: tmp });
@@ -105,7 +105,7 @@ describe('workspaces', () => {
   it('lays out a DeepSeek Harness agent with AGENTS.md and .agents/skills', () => {
     const ws = prepareWorkspace(laboon, office, { root: tmp });
     expect(existsSync(join(ws.dir, 'AGENTS.md'))).toBe(true);
-    expect(existsSync(join(ws.dir, '.agents/skills/deep-research/SKILL.md'))).toBe(true);
+    expect(existsSync(join(ws.dir, '.agents/skills/security-report/SKILL.md'))).toBe(true);
     expect(existsSync(join(ws.dir, '.claude'))).toBe(false);
   });
 
@@ -127,12 +127,15 @@ describe('workspaces', () => {
 
 describe('roster', () => {
   it('lists only agents with character art, and only visual fields', () => {
-    const { roster, warnings } = buildRoster(REPO_AGENTS);
-    expect(roster.map((a) => a.id)).toEqual(['goku', 'bulma']);
+    const dir = agentsCopy();
+    writeManifest(dir, 'ghost', { id: 'ghost', ...base, character: 'ghost' });
+    writeFileSync(join(dir, 'ghost', 'AGENTS.md'), '# x');
+    const { roster, warnings } = buildRoster(dir);
+    expect(roster.map((a) => a.id)).toEqual(['goku', 'bulma', 'elliot', 'laboon']);
     expect(roster[0]).toMatchObject({ name: 'Goku', role: 'Security Engineer', workstation: 'security-desk-01' });
     expect(roster[0]).not.toHaveProperty('model');
     expect(roster[0]).not.toHaveProperty('tools');
     expect(roster[0]).not.toHaveProperty('instructions');
-    expect(warnings.join('\n')).toMatch(/laboon: no art/);
+    expect(warnings.join('\n')).toMatch(/ghost: no art/);
   });
 });

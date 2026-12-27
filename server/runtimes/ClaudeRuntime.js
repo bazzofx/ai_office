@@ -9,11 +9,48 @@
 //   (Agent) are available; the dialog shows them as plan / delegate steps.
 // - The SDK session id is kept by the hub, so the next task continues the conversation.
 import { spawnSync } from 'node:child_process';
-import { createClaudeTranslator, summarizeTool } from './claudeEvents.js';
+import { approvalText, createClaudeTranslator } from './claudeEvents.js';
 import { officeMcpServers } from '../officeTools.js';
 
 const PERMISSION_MODE = { ask: 'default', 'read-only': 'dontAsk', 'workspace-write': 'acceptEdits' };
-const WRITE_TOOLS = ['Write', 'Edit', 'NotebookEdit', 'Bash'];
+const WRITE_TOOLS = ['Write', 'Edit', 'NotebookEdit', 'Bash', 'PowerShell'];
+// Shells ask by themselves, except for simple read-only commands (ls, git status).
+const SHELLS = ['Bash', 'PowerShell'];
+
+/**
+ * Claude Code runs some tools without asking (starting a subagent, for one). This hook
+ * makes every other tool in the agent's `ask` list go to the person each time.
+ */
+function askHooks(agent) {
+  const tools = agent.tools.ask.filter((t) => !SHELLS.includes(t));
+  if (!tools.length) return undefined;
+  const ask = async (input) => (tools.includes(input.tool_name === 'Task' ? 'Agent' : input.tool_name)
+    ? { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'Listed under tools.ask in agent.json' } }
+    : {});
+  return { PreToolUse: [{ hooks: [ask] }] };
+}
+
+const QUEUE_TOOL = 'mcp__office__queue_report';
+const HANDOVER_REMINDER = [
+  'You have not called queue_report for this task.',
+  'If you scanned, tested or reviewed anything, however small and whatever you found, call mcp__office__queue_report now with every finding,',
+  'then give your final message again in full, with the request id.',
+  'Only if you refused the task or examined nothing: repeat your final message as it was, without mentioning this reminder.',
+].join(' ');
+
+/**
+ * For agents that hand their work to the report queue: the first time one tries to finish
+ * without having done so, send it back once. Instructions alone were not enough: in real
+ * runs Elliot answered in the dialog and skipped the queue.
+ */
+function handoverHooks(agent) {
+  if (!agent.tools.allow.includes(QUEUE_TOOL)) return undefined;
+  let queued = false;
+  return {
+    PostToolUse: [{ hooks: [async (input) => { if (input.tool_name === QUEUE_TOOL) queued = true; return {}; }] }],
+    Stop: [{ hooks: [async (input) => (queued || input.stop_hook_active ? {} : { decision: 'block', reason: HANDOVER_REMINDER })] }],
+  };
+}
 
 export const DEFAULT_LIMITS = { maxTurns: 60, maxBudgetUsd: 2 };
 
@@ -57,7 +94,7 @@ export function claudeReadiness(env = process.env, login = () => localClaudeLogi
  * @param {{ cwd: string, sessionId?: string|null, abortController?: AbortController,
  *           canUseTool?: Function, limits?: {maxTurns:number,maxBudgetUsd:number}, stderr?: Function }} o
  */
-export function buildClaudeOptions(agent, { cwd, sessionId = null, abortController, canUseTool, limits = DEFAULT_LIMITS, stderr, mcpServers }) {
+export function buildClaudeOptions(agent, { cwd, sessionId = null, abortController, canUseTool, limits = DEFAULT_LIMITS, stderr, mcpServers, env = process.env }) {
   const permissionMode = PERMISSION_MODE[agent.permissionMode] ?? 'default';
   const deny = [...agent.tools.deny];
   if (agent.permissionMode === 'read-only') deny.push(...WRITE_TOOLS.filter((t) => !deny.includes(t)));
@@ -79,7 +116,17 @@ export function buildClaudeOptions(agent, { cwd, sessionId = null, abortControll
   if (sessionId) options.resume = sessionId;
   if (abortController) options.abortController = abortController;
   // dontAsk never calls it; in default mode it decides everything nothing else approved.
-  if (canUseTool && permissionMode !== 'dontAsk') options.canUseTool = canUseTool;
+  if (canUseTool && permissionMode !== 'dontAsk') {
+    options.canUseTool = canUseTool;
+    const hooks = askHooks(agent);
+    if (hooks) options.hooks = hooks;
+  }
+  const handover = handoverHooks(agent);
+  if (handover) options.hooks = { ...options.hooks, ...handover };
+  // Claude Code only offers its PowerShell tool when this is set.
+  if ([...allow, ...agent.tools.ask].includes('PowerShell') && !deny.includes('PowerShell')) {
+    options.env = { ...env, CLAUDE_CODE_USE_POWERSHELL_TOOL: '1' };
+  }
   if (stderr) options.stderr = stderr;
   if (mcpServers) options.mcpServers = mcpServers;
   return options;
@@ -118,7 +165,7 @@ export class ClaudeRuntime {
     signal.addEventListener('abort', onAbort, { once: true });
 
     const canUseTool = async (toolName, input) => {
-      const allowed = await requestApproval({ tool: toolName, summary: summarizeTool(toolName, input), input });
+      const allowed = await requestApproval({ tool: toolName, summary: approvalText(toolName, input), input });
       return allowed
         ? { behavior: 'allow', updatedInput: input }
         : { behavior: 'deny', message: 'The person in the office declined this action. Continue without it or explain what you needed.' };
@@ -126,7 +173,7 @@ export class ClaudeRuntime {
 
     const stderrTail = [];
     const options = buildClaudeOptions(agent, {
-      cwd, sessionId, abortController, canUseTool, limits: this.limits,
+      cwd, sessionId, abortController, canUseTool, limits: this.limits, env: this.env,
       mcpServers: officeMcpServers(sdk, agent, this.officeTools),
       stderr: (line) => { stderrTail.push(line); if (stderrTail.length > 20) stderrTail.shift(); },
     });

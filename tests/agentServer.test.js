@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createClaudeTranslator, summarizeTool } from '../server/runtimes/claudeEvents.js';
+import { approvalText, createClaudeTranslator, summarizeTool } from '../server/runtimes/claudeEvents.js';
 import { buildClaudeOptions, claudeReadiness } from '../server/runtimes/ClaudeRuntime.js';
 import { MockRuntime } from '../server/runtimes/MockRuntime.js';
 import { AgentHub } from '../server/AgentHub.js';
@@ -55,6 +55,13 @@ describe('Claude SDK stream -> agent events', () => {
     expect(summarizeTool('Write', { file_path: 'C:\\ws\\work\\report.md' })).toBe('report.md');
     expect(summarizeTool('Bash', { command: 'a'.repeat(300) })).toHaveLength(140);
   });
+
+  it('shows the whole tool call when asking for approval', () => {
+    const command = `echo ${'a'.repeat(300)} &&\n  curl https://example.test`;
+    expect(approvalText('Bash', { command })).toBe(command);
+    expect(approvalText('Bash', { command: 'ls', run_in_background: true })).toBe('ls\nrun_in_background: true');
+    expect(approvalText('Write', { file_path: 'C:/ws/a.md', content: 'x'.repeat(500) })).toBe(`file_path: C:/ws/a.md\ncontent: ${'x'.repeat(500)}`);
+  });
 });
 
 describe('Agent SDK options from the manifest', () => {
@@ -69,6 +76,17 @@ describe('Agent SDK options from the manifest', () => {
     expect(o.disallowedTools).toContain('AskUserQuestion');
     expect(o.canUseTool).toBe(canUseTool);
     expect(o.maxBudgetUsd).toBeGreaterThan(0);
+  });
+
+  it('makes tools in "ask" ask even when Claude Code would not, and offers PowerShell only when listed', async () => {
+    const agent = { ...goku, tools: { allow: ['Read'], ask: ['Bash', 'PowerShell', 'Agent'], deny: [] } };
+    const o = buildClaudeOptions(agent, { cwd: '.', canUseTool: () => {}, env: { PATH: 'x' } });
+    const decide = async (tool_name) => (await o.hooks.PreToolUse[0].hooks[0]({ tool_name })).hookSpecificOutput?.permissionDecision;
+    expect(await decide('Agent')).toBe('ask');
+    expect(await decide('Task')).toBe('ask'); // older name of the same tool
+    expect(await decide('Read')).toBeUndefined();
+    expect(o.env).toEqual({ PATH: 'x', CLAUDE_CODE_USE_POWERSHELL_TOOL: '1' });
+    expect(buildClaudeOptions(goku, { cwd: '.', canUseTool: () => {} })).not.toHaveProperty('env');
   });
 
   it('read-only agents lose write tools and are never asked', () => {

@@ -15,6 +15,7 @@
 //   agent:selected     { agentId, special }    the character that is steered changed
 //   cve:updated        { board, settings, scan }  CVE board state from the server
 //   cve:open / admin:open                      open the CVE board / the Admin panel
+//   reports:updated    { blocked, items }      report queue from the server
 //   agent:event        shared/agentEvents.js event from the server
 //   agent:approval     { requestId, agentId, tool, summary }   an agent asks to use a tool
 //   agent:approval-resolved { requestId, agentId, allow, by }

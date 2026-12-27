@@ -10,13 +10,18 @@
 //                     { type: 'cve.scan', query? }          check for CVEs now (no model call)
 //                     { type: 'cve.mark', cveId, status }   new | triage | dismissed
 //                     { type: 'cve.settings', settings }    save Bulma's query settings
-//   server -> office  { type: 'hello', agents: [...status], cve }
+//                     { type: 'report.act', reportId, action }  write | archive | restore
+//   server -> office  { type: 'hello', agents: [...status], cve, reports }
+//                     { type: 'reports', reports }          the report queue
 //                     { type: 'cve', cve }                  board, settings and scan state
 //                     { type: 'event', event }              a shared/agentEvents.js event
 //                     { type: 'approval', requestId, agentId, tool, summary }
 //                     { type: 'approval.resolved', requestId, agentId, allow, by }
 //                     { type: 'reply', id, ok, error? }     answer to a message that had an id
+// HTTP: GET /api/health, GET /api/reports/<id> (finished report; ?download saves it)
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { loadAgents, DEFAULT_AGENTS_DIR } from './agents/registry.js';
@@ -26,10 +31,14 @@ import { ClaudeRuntime } from './runtimes/ClaudeRuntime.js';
 import { MockRuntime } from './runtimes/MockRuntime.js';
 import { CveService, defaultDataDir } from './cve/CveService.js';
 import { cveTools } from './cve/cveTools.js';
+import { ReportQueue } from './reports/ReportQueue.js';
+import { reportTools } from './reports/reportTools.js';
+import { REPORT_CSP } from './reports/renderReport.js';
 
 const REPO_DIR = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.env.HQ_SERVER_PORT ?? 8787);
 const CVE_AGENT = 'bulma';
+const REPORT_AGENT = 'laboon';
 const HOST = '127.0.0.1'; // agents can run tools: never listen beyond this machine
 // Only the office pages may connect: any website you visit could otherwise open a
 // WebSocket to localhost and hand your agents tasks.
@@ -54,7 +63,15 @@ const cve = new CveService({
   // Show scheduled checks on her character, unless she is busy with a task of her own.
   onScan: (type, data) => { if (agents.some((a) => a.id === CVE_AGENT) && !hub.runs.has(CVE_AGENT)) hub.emit(CVE_AGENT, type, data); },
 });
-const runtimes = { claude: new ClaudeRuntime({ officeTools: cveTools(cve) }), mock: new MockRuntime() };
+// Every report starts a new conversation: one client's details must not reach the next report.
+const reports = new ReportQueue({
+  dir: join(defaultDataDir(), forceMock ? 'reports-mock' : 'reports'), // sample reports stay apart from real ones
+  onChange: () => broadcast({ type: 'reports', reports: reports.snapshot() }),
+  startWriter: (task) => hub.submit(REPORT_AGENT, task, { fresh: true }),
+  writerBusy: () => hub.runs.has(REPORT_AGENT),
+});
+const officeTools = [...cveTools(cve), ...reportTools(reports)];
+const runtimes = { claude: new ClaudeRuntime({ officeTools }), mock: new MockRuntime({ officeTools }) };
 const runtimeFor = (agent) => (forceMock ? runtimes.mock : runtimes[agent.runtime] ?? null);
 
 const clients = new Set();
@@ -63,13 +80,32 @@ const broadcast = (msg) => {
   for (const ws of clients) if (ws.readyState === ws.OPEN) ws.send(text);
 };
 
-const hub = new AgentHub({ agents, runtimeFor, workspaceFor: (a) => workspaces.get(a.id), broadcast });
+const hub = new AgentHub({
+  agents, runtimeFor, workspaceFor: (a) => workspaces.get(a.id), broadcast,
+  onRunEnd: (agentId, error) => { if (agentId === REPORT_AGENT) reports.writerFinished(error); },
+});
 
 const http = createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/api/health') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ ok: true, agents: hub.status() }));
     return;
+  }
+  const url = new URL(req.url, 'http://localhost');
+  const report = /^\/api\/reports\/(R-\d{4,8})$/.exec(url.pathname);
+  if (req.method === 'GET' && report) {
+    // Reports are confidential: a website that points its own name at 127.0.0.1 must not read them.
+    const host = (req.headers.host ?? '').replace(/:\d+$/, '');
+    const file = ['127.0.0.1', 'localhost'].includes(host) ? reports.file(report[1]) : null;
+    if (file) {
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
+        'content-security-policy': REPORT_CSP, 'referrer-policy': 'no-referrer',
+        'content-disposition': `${url.searchParams.has('download') ? 'attachment' : 'inline'}; filename="${file.name}"`,
+      });
+      res.end(readFileSync(file.path));
+      return;
+    }
   }
   res.writeHead(404).end();
 });
@@ -83,7 +119,7 @@ const wss = new WebSocketServer({
 
 wss.on('connection', (ws) => {
   clients.add(ws);
-  ws.send(JSON.stringify({ type: 'hello', agents: hub.status(), cve: cve.snapshot() }));
+  ws.send(JSON.stringify({ type: 'hello', agents: hub.status(), cve: cve.snapshot(), reports: reports.snapshot() }));
   ws.on('close', () => clients.delete(ws));
   ws.on('message', (raw) => {
     let msg;
@@ -97,6 +133,7 @@ wss.on('connection', (ws) => {
       case 'cve.scan': reply = cve.request(msg.query); break;
       case 'cve.mark': reply = cve.mark(msg.cveId, msg.status); break;
       case 'cve.settings': reply = cve.saveSettings(msg.settings); break;
+      case 'report.act': reply = reports.act(msg.reportId, msg.action); break;
       case 'status': reply = { ok: true, agents: hub.status() }; break;
       default: reply = { ok: false, error: `unknown message type "${msg?.type}"` };
     }
@@ -110,10 +147,12 @@ http.listen(PORT, HOST, () => {
     console.log(`  ${s.ready ? '✓' : '✗'} ${s.id} (${forceMock ? 'mock' : s.runtime}${s.model ? `, ${s.model}` : ''})${s.reason ? ` — ${s.reason}` : ''}`);
   }
   if (agents.some((a) => a.id === CVE_AGENT)) cve.start(); // scheduled CVE checks
+  if (agents.some((a) => a.id === REPORT_AGENT)) reports.start(); // writes what is waiting
 });
 
 const stop = async () => {
   cve.stop();
+  reports.stop();
   await hub.shutdown();
   wss.close();
   http.close(() => process.exit(0));
